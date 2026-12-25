@@ -507,7 +507,7 @@ export default {
     const method = req.method;
     try {
       // ---------- health ----------
-      if (path === '/api/health') return json({ app: 'BanhoAí', status: 'ok', version: '1.5', paymentConfigured: true, paymentProvider: 'infinitepay' });
+      if (path === '/api/health') return json({ app: 'BanhoAí', status: 'ok', version: '1.6', paymentConfigured: true, paymentProvider: 'infinitepay' });
       // ---------- admin login ----------
       if (path === '/api/admin/login' && method === 'POST') {
         if (!env.ADMIN_EMAIL || !env.ADMIN_PASSWORD_HASH) return json({ error: 'Admin não configurado.' }, 503);
@@ -860,6 +860,14 @@ export default {
       if (seg[1] === 'admin' && seg[2] === 'barber' && method === 'PATCH') { const u = await getOne(env, 'barbers', seg[3]); if (u) { u.plan = body.plan; await put(env, 'barbers', u); } return json({ success: true }); }
       if (seg[1] === 'admin' && seg[2] === 'barber' && method === 'DELETE') { await deleteBarber(env, seg[3]); return json({ success: true }); }
       if (path === '/api/admin/blacklist' && method === 'GET') return json((await all(env, 'email_blacklist')).reverse());
+      if (path === '/api/admin/blacklist' && method === 'POST') {
+        const email = String(body.email || '').trim().toLowerCase();
+        if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return json({ error: 'E-mail inválido.' }, 400);
+        const items = await all(env, 'email_blacklist');
+        if (items.some(x => (x.email || '').toLowerCase() === email)) return json({ error: 'Este e-mail já está bloqueado.' }, 400);
+        const created = await put(env, 'email_blacklist', { email, reason: String(body.reason || 'spam').slice(0, 120), deleted_at: new Date().toISOString() });
+        return json({ success: true, item: created });
+      }
       if (seg[1] === 'admin' && seg[2] === 'blacklist' && method === 'DELETE') { await del(env, 'email_blacklist', seg[3]); return json({ success: true }); }
       // ---------- senha / exclusão ----------
       if (path === '/api/auth/reset-password' && method === 'POST') {

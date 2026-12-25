@@ -1,44 +1,87 @@
 <!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>BanhoAí — admin</title>
+<title>BanhoAí — Dashboard ADMIN</title>
 <link rel="icon" href="/favicon.png"><link rel="stylesheet" href="/style.css"></head><body>
-<div class="wrap">
+<div class="wrap admin-wrap">
  <div class="hero" style="padding:20px 22px"><div class="logo" style="font-size:34px">Banho<span>Aí</span> 🐾</div>
- <p class="sub" style="margin:4px 0 0">Painel admin</p></div>
+ <p class="sub" style="margin:4px 0 0">Dashboard ADMIN — gerencie as contas dos pet shops da rede.</p></div>
 
  <form class="card" id="loginForm" style="display:none">
-  <h3 style="margin-top:0">Entrar como admin</h3>
-  <label>E-mail</label><input id="adEmail" type="email" required autocomplete="email">
-  <label>Senha</label><input id="adPass" type="password" required autocomplete="current-password">
-  <button class="btn teal">Entrar</button>
+  <h3 style="margin-top:0">Admin Login</h3>
+  <label>E-mail do Admin</label><input id="adEmail" type="email" required autocomplete="email" placeholder="Email do Admin">
+  <label>Senha</label><input id="adPass" type="password" required autocomplete="current-password" placeholder="Senha Mestra">
+  <button class="btn teal">Acessar Painel</button>
+  <p id="authError" style="color:#b4232a;margin:12px 0 0;font-weight:700"></p>
  </form>
 
  <div id="panel" style="display:none">
-  <div class="row"><h2 class="grow">🏪 Pet shops</h2><button class="btn ghost small" id="btnRefresh">Atualizar</button>
-  <button class="btn ghost small" id="btnLogout">Sair</button></div>
-  <div id="shopList"><p class="muted">Carregando…</p></div>
+  <div class="row"><h2 class="grow" style="margin:8px 0">📊 Dashboard</h2>
+  <button class="btn ghost small" id="btnRefreshAll">Atualizar tudo</button>
+  <button class="btn red small" id="btnLogout">Sair</button></div>
+  <div class="stats admin-stats">
+   <div class="stat"><span class="stat-ico">🏪</span><b id="stTotal">–</b><small>Contas criadas</small></div>
+   <div class="stat"><span class="stat-ico">⭐</span><b id="stPro">–</b><small>Plano Pro</small></div>
+   <div class="stat"><span class="stat-ico">🎁</span><b id="stFree">–</b><small>Grátis / teste</small></div>
+   <div class="stat"><span class="stat-ico">⏳</span><b id="stExpiring">–</b><small>Vencendo em 7 dias</small></div>
+   <div class="stat"><span class="stat-ico">🚫</span><b id="stExpired">–</b><small>Vencidas</small></div>
+   <div class="stat"><span class="stat-ico">⛔</span><b id="stBlocked">–</b><small>E-mails bloqueados</small></div>
+  </div>
 
   <form class="card" id="createForm">
-   <h3 style="margin-top:0">Criar conta</h3>
-   <label>Nome do pet shop</label><input id="crShop" required placeholder="Ex.: Pet Shop do Bairro">
-   <label>Nome do dono</label><input id="crName" required>
-   <label>E-mail</label><input id="crEmail" type="email" required>
-   <label>WhatsApp</label><input id="crPhone" inputmode="tel" placeholder="(44) 99999-9999">
-   <label>Senha</label><input id="crPass" type="text" required minlength="6">
-   <label>Plano</label><select id="crPlan"><option value="free">Grátis — 7 dias</option><option value="pro">Pro — 30 dias</option></select>
-   <button class="btn teal">Criar conta</button>
+   <h3 style="margin-top:0">👤 Criar Conta Manualmente</h3>
+   <div class="grid">
+    <div><label>Nome do Pet Shop</label><input id="crShop" required placeholder="Ex.: Pet Shop do Bairro"></div>
+    <div><label>Nome do Dono</label><input id="crName" required></div>
+    <div><label>Email de Acesso</label><input id="crEmail" type="email" required></div>
+    <div><label>WhatsApp</label><input id="crPhone" inputmode="tel" placeholder="(44) 99999-9999"></div>
+    <div><label>Senha Provisória</label><input id="crPass" type="text" required minlength="6"></div>
+    <div><label>Plano</label><select id="crPlan"><option value="free">FREE (Grátis — 7 dias)</option><option value="pro">PRO (Premium — 30 dias)</option></select></div>
+   </div>
+   <button class="btn teal">Criar Conta do Pet Shop</button>
   </form>
 
-  <div class="row"><h2 class="grow">🐞 Logs — ações e erros</h2>
-   <button class="btn ghost small" id="btnLogsRefresh">Atualizar</button>
-   <button class="btn ghost small" id="btnLogsCopy">Copiar</button>
-   <button class="btn red small" id="btnLogsClear">Limpar</button></div>
-  <div id="logList"><p class="muted">Carregando…</p></div>
+  <div class="card">
+   <div class="row"><h3 class="grow" style="margin:0">🏪 Pet Shops Cadastrados (<span id="count">0</span>)</h3>
+   <button class="btn ghost small" id="btnRefresh">Atualizar</button></div>
+   <input id="search" type="search" placeholder="🔎 Buscar por loja, dono, e-mail ou cidade…" style="margin-top:14px">
+   <div id="shopList"><p class="muted">Carregando…</p></div>
+  </div>
+
+  <div class="card" style="border-top:5px solid #e5484d">
+   <h3 style="margin-top:0">⛔ E-mails Bloqueados — Spam / Blacklist (<span id="blacklistCount">0</span>)</h3>
+   <p class="muted">Estes e-mails estão banidos e não podem criar conta nova. Você pode removê-los daqui para permitir testes, ou bloquear um e-mail de spam manualmente.</p>
+   <form id="blockForm" class="row">
+    <input id="blockEmail" type="email" required placeholder="E-mail pra bloquear" class="grow" style="margin:0;min-width:200px">
+    <input id="blockReason" placeholder="Motivo (ex.: spam)" style="margin:0;width:auto;min-width:160px">
+    <button class="btn red small">Bloquear e-mail</button>
+   </form>
+   <div id="blacklistTable" style="margin-top:14px"><p class="muted">Carregando…</p></div>
+  </div>
+
+  <div class="card" style="border-top:5px solid #f59e0b">
+   <h3 style="margin-top:0">🐞 Logs de Erro (<span id="logsCount">0</span>)</h3>
+   <p class="muted">Ações e erros do site, do painel do pet shop, da página de agendamento e do aplicativo aparecem aqui. Copie e envie para corrigirmos.</p>
+   <div class="row">
+    <button class="btn teal small" id="btnLogsRefresh">Atualizar logs</button>
+    <button class="btn ghost small" id="btnLogsCopy">Copiar logs</button>
+    <button class="btn red small" id="btnLogsClear">Limpar logs</button>
+   </div>
+   <div id="logList" style="margin-top:14px"><p class="muted">Carregando…</p></div>
+  </div>
  </div>
 </div>
+
+<div class="modal" id="editModal"><div class="sheet">
+ <h3 style="margin-top:0">📅 Editar Dias Restantes</h3>
+ <p class="muted" id="editModalDesc">Defina os dias restantes</p>
+ <input type="number" id="editModalInput" min="0" autocomplete="off">
+ <div class="row"><button class="btn teal small grow" id="editSave">Salvar</button>
+ <button class="btn ghost small grow" id="editCancel">Cancelar</button></div>
+</div></div>
+
 <div class="toast" id="toast"></div>
 <script src="/common.js"></script><script src="/error-log.js"></script>
 <script>
-let logs=[],shops=[];
+let logs=[],shops=[],blacklist=[],editing=null;
 async function aapi(path,opt={}){
   const tok=localStorage.getItem('banhoai_admin');
   const r=await fetch(path,{...opt,headers:{'Content-Type':'application/json',...(tok?{Authorization:'Bearer '+tok}:{})}});
@@ -48,52 +91,89 @@ async function aapi(path,opt={}){
   return d;
 }
 function showLogin(){$('#panel').style.display='none';$('#loginForm').style.display=''}
-function showPanel(){$('#loginForm').style.display='none';$('#panel').style.display='';loadShops();loadLogs()}
+function showPanel(){$('#loginForm').style.display='none';$('#panel').style.display='';loadAll()}
+function loadAll(){loadShops();loadBlacklist();loadLogs()}
 
 $('#loginForm').onsubmit=async e=>{
-  e.preventDefault();
+  e.preventDefault();$('#authError').textContent='';
   try{
     const d=await aapi('/api/admin/login',{method:'POST',body:JSON.stringify({email:$('#adEmail').value.trim(),password:$('#adPass').value})});
     localStorage.setItem('banhoai_admin',d.token);showPanel();toast('Bem-vindo! 🐾');
-  }catch(x){toast(x.message)}
+  }catch(x){$('#authError').textContent='Credenciais administrativas incorretas.';toast(x.message)}
 };
 $('#btnLogout').onclick=()=>{localStorage.removeItem('banhoai_admin');showLogin()};
+$('#btnRefreshAll').onclick=loadAll;
 
 function daysLeft(b){if(!b.expires_at)return null;return Math.ceil((new Date(b.expires_at)-Date.now())/864e5)}
-async function loadShops(){
-  try{
-    const list=await aapi('/api/admin/barbers');shops=Array.isArray(list)?list:[];
-    if(!Array.isArray(list)||!list.length){$('#shopList').innerHTML='<div class="card"><p class="muted" style="margin:0">Nenhuma pet shop ainda.</p></div>';return}
-    $('#shopList').innerHTML=list.map((b,bi)=>{
-      const dl=daysLeft(b),expired=dl!==null&&dl<=0;
-      return '<div class="appt"><div class="row"><b class="grow" style="font-size:17px">'+esc(b.barbershop_name||b.name)+'</b>'
-        +'<span class="pill'+(expired?' red':b.plan==='pro'?'':' orange')+'">'+(b.plan==='pro'?'⭐ PRO':'🎁 Grátis')
-        +(dl!==null?' · '+(expired?'vencido':dl+'d'):'')+'</span></div>'
-        +'<div class="muted">'+esc(b.name)+' · '+esc(b.email)+'<br>'+esc(b.phone||'')
-        +(b.expires_at?' · vence '+new Date(b.expires_at).toLocaleDateString('pt-BR'):'')+'</div>'
-        +'<div class="row" style="margin-top:10px"><input id="days-'+esc(b.id)+'" type="number" value="'+(dl!==null?Math.max(dl,0):0)+'" style="width:90px;margin:0" aria-label="Dias restantes">'
-        +'<select id="plan-'+esc(b.id)+'" style="width:auto;margin:0"><option value="free"'+(b.plan!=='pro'?' selected':'')+'>Grátis</option>'
-        +'<option value="pro"'+(b.plan==='pro'?' selected':'')+'>Pro</option></select>'
-        +'<button class="btn teal small grow" onclick="saveDays(\''+esc(b.id)+'\')">Salvar dias/plano</button>'
-        +'<button class="btn red small" onclick="delShop('+bi+')">Excluir</button></div></div>';
-    }).join('');
-  }catch(x){toast(x.message)}
+function fmtDate(v){return v?new Date(v).toLocaleDateString('pt-BR'):''}
+function renderStats(){
+  const dl=shops.map(daysLeft);
+  $('#stTotal').textContent=shops.length;
+  $('#stPro').textContent=shops.filter(b=>b.plan==='pro').length;
+  $('#stFree').textContent=shops.filter(b=>b.plan!=='pro').length;
+  $('#stExpiring').textContent=dl.filter(d=>d!==null&&d>0&&d<=7).length;
+  $('#stExpired').textContent=dl.filter(d=>d!==null&&d<=0).length;
+  $('#stBlocked').textContent=blacklist.length;
 }
-window.saveDays=async id=>{
-  const days=Number(document.getElementById('days-'+id).value);
-  const plan=document.getElementById('plan-'+id).value;
-  if(!Number.isFinite(days)||days<0)return toast('Dias inválidos.');
-  try{await aapi('/api/admin/barber/'+id+'/days',{method:'PATCH',body:JSON.stringify({newDaysLeft:days,plan})});
-    toast('Atualizado!');loadShops()}
+function renderShops(){
+  const q=($('#search').value||'').toLowerCase().trim();
+  const list=shops.filter(b=>!q||[b.barbershop_name,b.name,b.email,b.city,b.phone].join(' ').toLowerCase().includes(q));
+  $('#count').textContent=shops.length;
+  if(!list.length){$('#shopList').innerHTML='<p class="muted">'+(shops.length?'Nenhuma conta nessa busca.':'Nenhuma conta criada ainda.')+'</p>';return}
+  $('#shopList').innerHTML=list.map(b=>{
+    const i=shops.indexOf(b),dl=daysLeft(b),expired=dl!==null&&dl<=0;
+    return '<div class="appt"><div class="row"><b class="grow" style="font-size:17px">'+esc(b.barbershop_name||b.name)+'</b>'
+      +'<span class="pill'+(expired?' red':b.plan==='pro'?'':' orange')+'">'+(b.plan==='pro'?'⭐ PRO':'🎁 FREE')
+      +(dl!==null?' · '+(expired?'vencido':dl+' dias'):'')+'</span></div>'
+      +'<div class="muted">👤 '+esc(b.name||'')+'<br>✉️ '+esc(b.email||'')
+      +(b.phone?'<br>📱 '+esc(b.phone):'')
+      +((b.city||b.state)?'<br>📍 '+esc([b.city,b.state].filter(Boolean).join('/')):'')
+      +(b.created_at?'<br>🗓️ Conta criada em '+fmtDate(b.created_at):'')
+      +(b.expires_at?'<br>⏳ Vence em '+fmtDate(b.expires_at):'')
+      +(b.status&&b.status!=='active'?'<br>⚠️ Status: '+esc(b.status):'')+'</div>'
+      +'<div class="row" style="margin-top:10px">'
+      +'<button class="btn teal small" onclick="editDays('+i+')">✏️ Editar dias</button>'
+      +'<button class="btn ghost small" onclick="togglePlan('+i+')">Alterar Plano</button>'
+      +'<button class="btn red small" onclick="delShop('+i+')">Excluir</button></div></div>';
+  }).join('');
+}
+async function loadShops(){
+  try{const list=await aapi('/api/admin/barbers');shops=Array.isArray(list)?list:[];renderStats();renderShops()}
+  catch(x){toast(x.message)}
+}
+$('#search').oninput=renderShops;
+$('#btnRefresh').onclick=loadShops;
+
+window.togglePlan=async i=>{
+  const b=shops[i];if(!b)return;
+  const plan=b.plan==='pro'?'free':'pro';
+  if(!confirm('Alterar o plano de '+(b.barbershop_name||b.name)+' para '+plan.toUpperCase()+'?'))return;
+  try{await aapi('/api/admin/barber/'+b.id,{method:'PATCH',body:JSON.stringify({plan})});toast('Plano alterado!');loadShops()}
   catch(x){toast(x.message)}
 };
-window.delShop=async bi=>{
-  const b=shops[bi];if(!b)return;
-  if(!confirm('Excluir a pet shop '+(b.barbershop_name||b.name)+' e todos os dados dela pra sempre?'))return;
+window.editDays=i=>{
+  const b=shops[i];if(!b)return;editing=b;
+  const dl=daysLeft(b);
+  $('#editModalDesc').textContent='Defina os dias restantes de '+(b.barbershop_name||b.name)+' (atualmente: '+(dl!==null?Math.max(dl,0):0)+')';
+  $('#editModalInput').value=dl!==null?Math.max(dl,0):0;
+  $('#editModal').style.display='flex';
+  setTimeout(()=>$('#editModalInput').focus(),100);
+};
+$('#editCancel').onclick=()=>{$('#editModal').style.display='none';editing=null};
+$('#editSave').onclick=async()=>{
+  if(!editing)return;
+  const days=Number($('#editModalInput').value);
+  if(!Number.isFinite(days)||days<0)return toast('Insira um número válido.');
+  try{await aapi('/api/admin/barber/'+editing.id+'/days',{method:'PATCH',body:JSON.stringify({newDaysLeft:days,plan:editing.plan})});
+    $('#editModal').style.display='none';editing=null;toast('Dias salvos!');loadShops()}
+  catch(x){toast(x.message)}
+};
+window.delShop=async i=>{
+  const b=shops[i];if(!b)return;
+  if(!confirm('Excluir '+(b.barbershop_name||b.name)+' permanentemente? Todos os agendamentos serão perdidos. Isso NÃO coloca o e-mail na blacklist.'))return;
   try{await aapi('/api/admin/barber/'+b.id,{method:'DELETE'});toast('Excluída.');loadShops()}
   catch(x){toast(x.message)}
 };
-$('#btnRefresh').onclick=loadShops;
 
 $('#createForm').onsubmit=async e=>{
   e.preventDefault();
@@ -102,14 +182,40 @@ $('#createForm').onsubmit=async e=>{
       barbershopName:$('#crShop').value.trim(),name:$('#crName').value.trim(),
       email:$('#crEmail').value.trim(),phone:$('#crPhone').value.trim(),
       password:$('#crPass').value,plan:$('#crPlan').value})});
-    toast('Conta criada! 🐾');$('#createForm').reset();loadShops();
+    toast('Conta do pet shop criada com sucesso! 🐾');$('#createForm').reset();loadShops();
   }catch(x){toast(x.message)}
+};
+
+function reasonText(r){return r==='free_trial_self_deleted'?'Abuso / Trial Expirado':(r||'Bloqueado pelo admin')}
+async function loadBlacklist(){
+  try{
+    const items=await aapi('/api/admin/blacklist');blacklist=Array.isArray(items)?items:[];
+    $('#blacklistCount').textContent=blacklist.length;renderStats();
+    $('#blacklistTable').innerHTML=blacklist.length?blacklist.map((it,i)=>
+      '<div class="appt"><div class="row"><b class="grow" style="color:#b4232a">⛔ '+esc(it.email)+'</b>'
+      +'<button class="btn teal small" onclick="removeFromBlacklist('+i+')">Liberar E-mail</button></div>'
+      +'<div class="muted">'+esc(reasonText(it.reason))+(it.deleted_at?' · bloqueado em '+fmtDate(it.deleted_at):'')+'</div></div>'
+    ).join(''):'<p class="muted">Nenhum e-mail bloqueado. 🎉</p>';
+  }catch(x){toast(x.message)}
+}
+window.removeFromBlacklist=async i=>{
+  const it=blacklist[i];if(!it)return;
+  if(!confirm('Remover '+it.email+' da blacklist? Esse e-mail poderá criar uma nova conta grátis.'))return;
+  try{await aapi('/api/admin/blacklist/'+it.id,{method:'DELETE'});toast('E-mail liberado!');loadBlacklist()}
+  catch(x){toast(x.message)}
+};
+$('#blockForm').onsubmit=async e=>{
+  e.preventDefault();
+  try{await aapi('/api/admin/blacklist',{method:'POST',body:JSON.stringify({email:$('#blockEmail').value.trim(),reason:$('#blockReason').value.trim()||'spam'})});
+    toast('E-mail bloqueado! ⛔');$('#blockForm').reset();loadBlacklist()}
+  catch(x){toast(x.message)}
 };
 
 async function loadLogs(){
   try{
-    logs=await aapi('/api/admin/logs');
-    if(!Array.isArray(logs)||!logs.length){$('#logList').innerHTML='<div class="card"><p class="muted" style="margin:0">Sem erros. 🎉</p></div>';return}
+    logs=await aapi('/api/admin/logs');if(!Array.isArray(logs))logs=[];
+    $('#logsCount').textContent=logs.length;
+    if(!logs.length){$('#logList').innerHTML='<p class="muted">Nenhum erro registrado. 🎉</p>';return}
     $('#logList').innerHTML=logs.slice(0,100).map(l=>'<div class="appt"><div class="row"><b class="grow">'+esc(l.source||'')+' · '+esc(l.where||'')+'</b>'
       +(l.count>1?'<span class="pill orange">'+l.count+'x</span>':'')+'</div>'
       +'<div>'+esc(l.message||'')+'</div>'
@@ -119,11 +225,11 @@ async function loadLogs(){
 }
 $('#btnLogsRefresh').onclick=loadLogs;
 $('#btnLogsCopy').onclick=async()=>{
-  const txt=logs.length?logs.map(l=>'['+(l.last_at||l.created_at||'')+'] '+(l.source||'')+' '+ (l.where||'')+' — '+(l.message||'')+(l.count>1?' ('+l.count+'x)':'')+(l.context?' | '+l.context:'')).join('\n'):'Sem logs.';
+  const txt=logs.length?logs.map(l=>'['+(l.last_at||l.created_at||'')+'] '+(l.source||'')+' '+(l.where||'')+' — '+(l.message||'')+(l.count>1?' ('+l.count+'x)':'')+(l.context?' | '+l.context:'')).join('\n'):'Nenhum erro registrado.';
   try{await navigator.clipboard.writeText(txt);toast('Logs copiados!')}catch(_){prompt('Copie os logs:',txt)}
 };
 $('#btnLogsClear').onclick=async()=>{
-  if(!confirm('Limpar todos os logs?'))return;
+  if(!confirm('Limpar todos os logs de erro?'))return;
   try{await aapi('/api/admin/logs',{method:'DELETE'});toast('Logs limpos.');loadLogs()}
   catch(x){toast(x.message)}
 };

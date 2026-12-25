@@ -1,1 +1,1 @@
-{"versionCode": 6, "versionName": "1.5", "apkUrl": "https://banhoai.diegovansaviscabal.workers.dev/BanhoAi.apk", "notes": "BanhoAí 1.5: painel não quebra mais sem sessão/loja (erro barbershop_name do log corrigido) e mensagens claras de login e cadastro duplicado."}
+{"versionCode": 7, "versionName": "1.6", "apkUrl": "https://banhoai.diegovansaviscabal.workers.dev/BanhoAi.apk", "notes": "BanhoAí 1.6: dashboard ADMIN completo igual ao AgendaFio — estatísticas, contas criadas com plano/vencimento e ações, e-mails bloqueados (spam/blacklist) e logs."}

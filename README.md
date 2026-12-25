@@ -56,13 +56,17 @@ Maringá, PR, mas funciona para qualquer pet shop do Brasil.
 - **Log de ações e erros** — cliques, cadastros, logins e falhas aparecem
   agrupados no painel admin, sem senha, CPF ou dados pessoais, pra
   corrigir qualquer problema pelo log.
-- **Painel do dono do sistema** — acompanhamento das lojas e dos logs, só
-  para o administrador.
+- **Painel do dono do sistema (Dashboard ADMIN)** — estatísticas,
+  contas criadas com plano/vencimento e ações, criar conta manual,
+  e-mails bloqueados (spam/blacklist) e logs, só para o administrador.
 
-**Versão atual: 1.5** (25/12/2026) — correção pelo log: o painel não
-quebra mais quando aberto sem sessão/loja (erro `barbershop_name`
-corrigido na causa) e as mensagens de login ficaram claras (e-mail não
-cadastrado, senha errada, e-mail já cadastrado). Antes, a 1.4 trouxe o
+**Versão atual: 1.6** (25/12/2026) — dashboard ADMIN completo, igual ao
+do AgendaFio: estatísticas (contas criadas, Pro, grátis, vencendo,
+vencidas e bloqueados), lista de pet shops cadastrados com plano,
+vencimento, busca e ações (editar dias, alterar plano, excluir), criar
+conta manualmente, e-mails bloqueados (spam/blacklist, com bloquear e
+liberar) e logs de erro. Antes, a 1.5 corrigiu pelo log o painel que
+quebrava sem sessão/loja e deixou claras as mensagens de login; a 1.4 trouxe o
 cadastro completo no padrão do AgendaFio, conta criada de verdade com
 mensagem de sucesso e redirecionamento para o login, e o log completo
 de ações e erros no painel admin.
