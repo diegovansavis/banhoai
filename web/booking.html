@@ -1,0 +1,160 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Agendar banho e tosa — BanhoAí</title>
+<link rel="icon" href="/favicon.png"><link rel="stylesheet" href="/style.css">
+<style>.dates{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px}.dates .chip{white-space:nowrap;text-align:center;line-height:1.25}</style>
+</head><body>
+<div class="wrap">
+ <div class="hero">
+  <div class="logo" style="font-size:34px" id="shopTitle">Banho<span>Aí</span> 🐾</div>
+  <p class="sub" id="shopSub">Agende o banho do seu pet em menos de 1 minuto.</p>
+ </div>
+ <div id="loading" class="card"><p class="muted" style="margin:0">Carregando pet shop… 🐾</p></div>
+ <div id="notFound" class="card" style="display:none">
+  <b>Pet shop não encontrada 😕</b>
+  <p class="muted">Confira se o link está certinho ou peça o link de novo pra loja.</p>
+ </div>
+
+ <form id="bookForm" style="display:none">
+  <div class="card">
+   <b>1. Qual serviço?</b>
+   <div class="chips" id="svcChips" style="margin-top:12px"></div>
+   <p style="margin:16px 0 8px"><b>Porte do pet</b></p>
+   <div class="chips" id="sizeChips">
+    <button type="button" class="chip" data-v="P">🐶 Pequeno</button>
+    <button type="button" class="chip on" data-v="M">🐕 Médio</button>
+    <button type="button" class="chip" data-v="G">🦮 Grande</button>
+   </div>
+  </div>
+  <div class="card">
+   <b>2. Qual dia?</b>
+   <div class="dates" id="dateChips" style="margin-top:12px"></div>
+   <p style="margin:16px 0 8px"><b>Qual horário?</b></p>
+   <div class="times" id="timeGrid"><p class="muted">Escolha o dia primeiro.</p></div>
+  </div>
+  <div class="card">
+   <b>3. Seus dados</b>
+   <div style="height:10px"></div>
+   <label>Seu nome (tutor)</label><input id="bkTutor" required autocomplete="name" placeholder="Ex.: Maria Silva">
+   <label>Seu WhatsApp</label><input id="bkPhone" required inputmode="tel" autocomplete="tel" placeholder="(44) 99999-9999">
+   <div class="grid"><div><label>Nome do pet</label><input id="bkPet" required placeholder="Ex.: Thor"></div>
+   <div><label>Raça</label><input id="bkBreed" placeholder="Ex.: Shih-tzu"></div></div>
+   <label class="row" style="font-size:16px"><input type="checkbox" id="bkTaxi" style="width:auto;margin:0"> 🚕 Táxi dog — buscar em casa</label>
+   <div id="bkTaxiBox" style="display:none"><label>Endereço pra buscar</label>
+   <input id="bkTaxiAddr" placeholder="Rua, número, bairro"></div>
+   <p class="muted" id="summary"></p>
+   <button class="btn orange" id="btnSend">Agendar 🐾</button>
+   <p class="muted" style="font-size:14px;text-align:center">A loja confirma pelo seu WhatsApp.</p>
+  </div>
+ </form>
+
+ <div id="success" class="card" style="display:none;text-align:center">
+  <div class="big">🎉🐾</div>
+  <h2>Pedido enviado!</h2>
+  <p id="successText" class="muted"></p>
+  <p>A loja vai confirmar pelo seu WhatsApp. É só aguardar!</p>
+  <button class="btn teal" onclick="location.reload()">Fazer outro agendamento</button>
+ </div>
+ <p class="log">BanhoAí · agenda de banho e tosa</p>
+</div>
+<div class="toast" id="toast"></div>
+<script src="/common.js"></script>
+<script>
+const DEFAULT_SERVICES=[{name:'Banho',price:50},{name:'Tosa',price:60},{name:'Banho+Tosa',price:90},{name:'Hidratação',price:40}];
+let shop=null,services=[],selSvc=0,selSize='M',selDate='',selTime='';
+
+const slug=decodeURIComponent((location.pathname.match(/^\/b\/([^/]+)/)||[])[1]||new URLSearchParams(location.search).get('slug')||'');
+const dateStr=d=>d.toLocaleDateString('en-CA');
+const fmtDate=d=>new Date(d+'T12:00:00').toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'2-digit'});
+
+function summary(){
+  const s=services[selSvc];
+  $('#summary').textContent=s?('Você escolheu: '+s.name+' ('+money(s.price)+')'
+    +(selDate?' · '+fmtDate(selDate):'')+(selTime?' às '+selTime:'')+'.'):'';
+}
+function renderServices(){
+  $('#svcChips').innerHTML=services.map((s,i)=>'<button type="button" class="chip'+(i===selSvc?' on':'')+'" data-i="'+i+'">'
+    +esc(s.name)+' · '+money(s.price)+'</button>').join('');
+  $$('#svcChips .chip').forEach(c=>c.onclick=()=>{selSvc=Number(c.dataset.i);renderServices();summary()});
+}
+$$('#sizeChips .chip').forEach(c=>c.onclick=()=>{
+  selSize=c.dataset.v;$$('#sizeChips .chip').forEach(x=>x.classList.toggle('on',x===c));
+});
+function renderDates(){
+  const days=[];
+  for(let i=0;i<14;i++){const d=new Date();d.setDate(d.getDate()+i);days.push(d)}
+  $('#dateChips').innerHTML=days.map(d=>{
+    const v=dateStr(d);
+    const label=(i=>i===0?'Hoje':i===1?'Amanhã':d.toLocaleDateString('pt-BR',{weekday:'short'}))(days.indexOf(d));
+    return '<button type="button" class="chip'+(v===selDate?' on':'')+'" data-v="'+v+'">'+label+'<br>'
+      +String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+'</button>';
+  }).join('');
+  $$('#dateChips .chip').forEach(c=>c.onclick=()=>{selDate=c.dataset.v;selTime='';renderDates();loadTimes();summary()});
+}
+async function loadTimes(){
+  const grid=$('#timeGrid');grid.innerHTML='<p class="muted">Conferindo horários…</p>';
+  let occupied=[];
+  try{occupied=await api('/api/appointments/occupied/'+shop.id+'/'+selDate)}catch(_){occupied=[]}
+  if(!Array.isArray(occupied))occupied=[];
+  const now=new Date(),isToday=selDate===dateStr(now);
+  const nowMin=now.getHours()*60+now.getMinutes();
+  let html='';
+  for(let m=8*60;m<=17*60+30;m+=30){
+    const t=String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
+    const busy=occupied.includes(t)||(isToday&&m<=nowMin);
+    html+='<button type="button" class="time'+(t===selTime?' on':'')+'" data-v="'+t+'"'+(busy?' disabled':'')+'>'+t+'</button>';
+  }
+  grid.innerHTML=html;
+  $$('#timeGrid .time').forEach(b=>b.onclick=()=>{selTime=b.dataset.v;loadTimesKeep();summary()});
+}
+function loadTimesKeep(){$$('#timeGrid .time').forEach(b=>b.classList.toggle('on',b.dataset.v===selTime))}
+
+$('#bkTaxi').onchange=e=>{
+  $('#bkTaxiBox').style.display=e.target.checked?'':'none';
+  if(e.target.checked)$('#bkTaxiAddr').focus();
+};
+
+$('#bookForm').onsubmit=async e=>{
+  e.preventDefault();
+  const s=services[selSvc];
+  if(!s)return toast('Escolha o serviço.');
+  if(!selDate)return toast('Escolha o dia.');
+  if(!selTime)return toast('Escolha o horário.');
+  const taxi=$('#bkTaxi').checked;
+  if(taxi&&!$('#bkTaxiAddr').value.trim())return toast('Informe o endereço pra buscar o pet.');
+  const btn=$('#btnSend');btn.disabled=true;btn.textContent='Enviando…';
+  try{
+    await api('/api/appointments',{method:'POST',body:JSON.stringify({
+      barberId:shop.id,
+      customerName:$('#bkTutor').value.trim(),customerPhone:$('#bkPhone').value.trim(),
+      petName:$('#bkPet').value.trim(),petBreed:$('#bkBreed').value.trim(),petSize:selSize,
+      serviceId:s.id||null,serviceName:s.name,servicePrice:Number(s.price)||0,
+      date:selDate,time:selTime,taxi,taxiAddress:taxi?$('#bkTaxiAddr').value.trim():'',
+      status:'pending',stage:'aguardando'})});
+    $('#bookForm').style.display='none';
+    $('#successText').textContent=s.name+' pro '+($('#bkPet').value.trim()||'seu pet')+' — '+fmtDate(selDate)+' às '+selTime
+      +(taxi?' · com táxi dog 🚕':'')+' na '+(shop.barbershop_name||'loja')+'.';
+    $('#success').style.display='';window.scrollTo(0,0);
+  }catch(x){
+    toast(x.message);
+    if(/ocupado/i.test(x.message)){selTime='';loadTimes()}
+  }finally{btn.disabled=false;btn.textContent='Agendar 🐾'}
+};
+
+(async()=>{
+  if(!slug){$('#loading').style.display='none';$('#notFound').style.display='';return}
+  try{
+    const d=await api('/api/barbershop/'+encodeURIComponent(slug));
+    shop=d.shop;
+    services=(Array.isArray(d.services)&&d.services.length)?d.services:DEFAULT_SERVICES;
+    document.title=(shop.barbershop_name||'Pet shop')+' — agendar banho e tosa';
+    $('#shopTitle').textContent=(shop.barbershop_name||'Pet shop')+' 🐾';
+    $('#shopSub').textContent='Agende o banho do seu pet na '+(shop.barbershop_name||'loja')+' em menos de 1 minuto.';
+    selDate=dateStr(new Date());
+    renderServices();renderDates();summary();
+    $('#loading').style.display='none';$('#bookForm').style.display='';
+    loadTimes();
+  }catch(x){
+    $('#loading').style.display='none';$('#notFound').style.display='';
+  }
+})();
+</script></body></html>

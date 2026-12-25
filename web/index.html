@@ -1,0 +1,50 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BanhoAí — agenda de banho e tosa</title><meta name="description" content="Agenda de banho e tosa para pet shop: agendamento pelo link, táxi dog, aviso na hora e WhatsApp pronto.">
+<link rel="manifest" href="/manifest.json"><link rel="icon" href="/favicon.png"><link rel="stylesheet" href="/style.css"></head><body>
+<div class="wrap">
+ <div class="hero"><div class="logo">Banho<span>Aí</span> 🐾</div>
+ <p class="sub">A agenda de banho e tosa do seu pet shop, sem caderno e sem perder tutor no WhatsApp.</p>
+ <a class="btn orange" href="/BanhoAi.apk">📱 Baixar o aplicativo Android</a>
+ <p class="sub" style="font-size:14px">Teste grátis por 7 dias · depois R$ 19,90 por 30 dias, sem fidelidade</p></div>
+ <div class="grid">
+  <div class="card"><div class="big">🔔</div><b>Aviso na hora</b><p class="muted">Agendou pelo link, o celular toca até você aceitar ou recusar.</p></div>
+  <div class="card"><div class="big">🚕</div><b>Táxi dog</b><p class="muted">O tutor pede pra buscar em casa e já deixa o endereço.</p></div>
+  <div class="card"><div class="big">🛁</div><b>Etapas do dia</b><p class="muted">Aguardando, no banho, na tosa e pronto — num toque.</p></div>
+  <div class="card"><div class="big">💬</div><b>WhatsApp pronto</b><p class="muted">Confirmar, buscar e “pet pronto” com mensagem pronta.</p></div>
+ </div>
+ <div class="card" id="authCard">
+  <div class="chips"><button class="chip on" id="tabLogin">Entrar</button><button class="chip" id="tabReg">Criar conta grátis</button></div>
+  <form id="loginForm"><label>E-mail</label><input id="liEmail" type="email" required autocomplete="email">
+  <label>Senha</label><input id="liPass" type="password" required autocomplete="current-password">
+  <button class="btn">Entrar no BanhoAí</button></form>
+  <form id="regForm" style="display:none">
+   <label>Nome do pet shop</label><input id="rgShop" required placeholder="Ex.: Pet Shop do Bairro">
+   <label>Seu nome</label><input id="rgName" required><label>WhatsApp do pet shop</label><input id="rgPhone" required inputmode="tel" placeholder="(44) 99999-9999">
+   <label>E-mail</label><input id="rgEmail" type="email" required><label>Senha</label><input id="rgPass" type="password" required minlength="6">
+   <button class="btn teal">Começar 7 dias grátis 🐾</button>
+   <p class="muted">Sem cartão. Depois, Pro por R$ 19,90 a cada 30 dias se quiser continuar.</p></form>
+ </div>
+ <p class="log">BanhoAí · feito para pet shop de banho e tosa</p>
+</div><div class="toast" id="toast"></div><script src="/common.js"></script><script>
+const L=$('#loginForm'),R=$('#regForm');
+tabLogin.onclick=()=>{L.style.display='';R.style.display='none';tabLogin.classList.add('on');tabReg.classList.remove('on')};
+tabReg.onclick=()=>{R.style.display='';L.style.display='none';tabReg.classList.add('on');tabLogin.classList.remove('on')};
+function saveSession(d){localStorage.setItem('banhoai_token',d.token);localStorage.setItem('banhoai_user',JSON.stringify(d.user));
+try{if(window.AndroidBridge&&AndroidBridge.setSession)AndroidBridge.setSession(d.token,String(d.user.id))}catch(_){}
+location.href='/dashboard'}
+// Já logado: no app (?app=1 ou bridge Android) vai direto pro painel;
+// no navegador, mostra botão pra abrir o painel sem esconder a página.
+(function(){const tok=localStorage.getItem('banhoai_token');if(!tok)return;
+let u=null;try{u=JSON.parse(localStorage.getItem('banhoai_user')||'null')}catch(_){}
+const inApp=new URLSearchParams(location.search).get('app')==='1'||!!window.AndroidBridge;
+if(inApp&&u&&u.id){try{if(window.AndroidBridge&&AndroidBridge.setSession)AndroidBridge.setSession(tok,String(u.id))}catch(_){}
+location.href='/dashboard';return}
+const b=document.createElement('a');b.className='btn teal';b.href='/dashboard';b.textContent='🐾 Abrir meu painel';
+b.style.marginBottom='14px';$('#authCard').prepend(b)})();
+L.onsubmit=async e=>{e.preventDefault();try{const d=await api('/api/login',{method:'POST',body:JSON.stringify({email:liEmail.value,password:liPass.value})});
+saveSession(d)}catch(x){toast(x.message)}};
+R.onsubmit=async e=>{e.preventDefault();try{await api('/api/auth/register-now',{method:'POST',body:JSON.stringify({plan:'free',shopName:rgShop.value,name:rgName.value,phone:rgPhone.value,email:rgEmail.value,password:rgPass.value})});
+const d=await api('/api/login',{method:'POST',body:JSON.stringify({email:rgEmail.value,password:rgPass.value})});
+saveSession(d)}catch(x){toast(x.message)}};
+if('serviceWorker' in navigator && !navigator.userAgent.includes('BanhoAiAndroid'))navigator.serviceWorker.register('/service-worker.js').catch(()=>{});
+</script></body></html>

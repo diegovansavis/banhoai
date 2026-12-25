@@ -1,0 +1,5 @@
+# Assinatura do BanhoAí: NUNCA subir para o Git
+banhoai.keystore
+.keystore-pass
+build/
+*.apk.idsig

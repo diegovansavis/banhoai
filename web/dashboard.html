@@ -1,0 +1,425 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BanhoAí — meu pet shop</title>
+<link rel="manifest" href="/manifest.json"><link rel="icon" href="/favicon.png"><link rel="stylesheet" href="/style.css">
+<style>
+.stagebar{display:flex;gap:5px;margin:10px 0}.stagebar span{flex:1;text-align:center;font-size:11px;font-weight:800;padding:7px 2px;border-radius:999px;background:#eef6f7;color:#67808c}
+.stagebar span.done{background:#0e9594;color:#fff}.stagebar span.now{background:#ffd166;color:#17323f}
+.tab{display:none}.tab.on{display:block}
+.robot{display:flex;gap:12px;align-items:flex-start}.robot .face{font-size:44px;line-height:1}
+.wa{background:#25d366!important;color:#fff!important}
+.block{position:fixed;inset:0;background:rgba(10,35,45,.72);z-index:90;display:none;align-items:center;padding:18px}
+.block .sheet{border-radius:28px}
+</style></head><body>
+<div class="wrap">
+ <div class="hero" style="padding:20px 22px">
+  <div class="logo" style="font-size:34px">Banho<span>Aí</span> 🐾</div>
+  <p class="sub" id="shopName" style="margin:4px 0 0">Meu pet shop</p>
+ </div>
+ <div id="planWarn"></div>
+
+ <!-- HOJE -->
+ <section class="tab on" id="tab-hoje">
+  <div class="card robot"><div class="face">🤖</div><div class="grow"><b id="robotTitle">Oi!</b><p class="muted" id="robotText" style="margin:4px 0 0">Carregando seu dia…</p></div></div>
+  <div id="pendingBox"></div>
+  <h2>🐶 Pets de hoje</h2>
+  <div id="todayList"><p class="muted">Carregando…</p></div>
+  <div id="inactiveBox"></div>
+ </section>
+
+ <!-- AGENDA -->
+ <section class="tab" id="tab-agenda">
+  <div class="card">
+   <b>🔗 Seu link de agendamento</b>
+   <p class="muted" id="shareUrl" style="word-break:break-all"></p>
+   <div class="row"><button class="btn teal small grow" id="btnShare">Compartilhar</button>
+   <button class="btn ghost small grow" id="btnCopyLink">Copiar link</button></div>
+  </div>
+  <button class="btn orange" id="btnNew">＋ Novo agendamento</button>
+  <form class="card" id="newForm" style="display:none">
+   <h3 style="margin-top:0">Novo agendamento</h3>
+   <label>Nome do tutor</label><input id="nfTutor" required>
+   <label>WhatsApp do tutor</label><input id="nfPhone" required inputmode="tel" placeholder="(44) 99999-9999">
+   <div class="grid"><div><label>Nome do pet</label><input id="nfPet" required></div>
+   <div><label>Raça</label><input id="nfBreed" placeholder="Ex.: Shih-tzu"></div></div>
+   <label>Porte</label>
+   <div class="chips" id="nfSize"><button type="button" class="chip" data-v="P">Pequeno</button><button type="button" class="chip on" data-v="M">Médio</button><button type="button" class="chip" data-v="G">Grande</button></div>
+   <label>Serviço</label><select id="nfService"></select>
+   <div class="grid"><div><label>Data</label><input id="nfDate" type="date" required></div>
+   <div><label>Hora</label><input id="nfTime" type="time" required step="1800"></div></div>
+   <label class="row" style="font-size:16px"><input type="checkbox" id="nfTaxi" style="width:auto;margin:0"> 🚕 Táxi dog (buscar em casa)</label>
+   <div id="nfTaxiBox" style="display:none"><label>Endereço pra buscar</label><input id="nfTaxiAddr" placeholder="Rua, número, bairro"></div>
+   <button class="btn teal">Salvar agendamento</button>
+  </form>
+  <h2>📅 Próximos dias</h2>
+  <div id="agendaList"><p class="muted">Carregando…</p></div>
+ </section>
+
+ <!-- SERVIÇOS -->
+ <section class="tab" id="tab-servicos">
+  <h2>✂️ Meus serviços</h2>
+  <div id="serviceList"><p class="muted">Carregando…</p></div>
+  <form class="card" id="svcForm">
+   <h3 style="margin-top:0" id="svcFormTitle">Novo serviço</h3>
+   <label>Nome</label><input id="sfName" required placeholder="Ex.: Banho">
+   <div class="grid"><div><label>Preço (R$)</label><input id="sfPrice" required inputmode="decimal" placeholder="50"></div>
+   <div><label>Duração (min)</label><input id="sfDur" required inputmode="numeric" placeholder="60"></div></div>
+   <button class="btn teal" id="sfSave">Salvar serviço</button>
+   <button type="button" class="btn ghost" id="sfCancel" style="display:none;margin-top:8px">Cancelar edição</button>
+  </form>
+ </section>
+
+ <!-- MAIS -->
+ <section class="tab" id="tab-mais">
+  <div class="card">
+   <div class="row"><b class="grow" id="moreShop">Meu pet shop</b><span class="pill" id="planPill">—</span></div>
+   <p class="muted" id="planText"></p>
+   <button class="btn orange" id="btnRenew">💳 Renovar Pro — R$ 19,90 / 30 dias</button>
+   <p class="muted" style="font-size:14px">Pix ou cartão. Renovar antes soma 30 dias ao que você já tem.</p>
+  </div>
+  <div class="card">
+   <b>🐾 Como usar</b>
+   <p>1. Compartilhe seu link (aba Agenda) no WhatsApp.<br>
+   2. Agendou, o celular toca: aceite ou recuse na aba Hoje.<br>
+   3. Toque na etapa pra avançar: aguardando → no banho → na tosa → pronto.<br>
+   4. Use os botões verdes pra avisar o tutor no WhatsApp.</p>
+  </div>
+  <button class="btn ghost" id="btnLogout">Sair da conta</button>
+  <div class="card">
+   <b>Excluir minha conta</b>
+   <p class="muted">Apaga a conta e todos os agendamentos. Não tem volta.</p>
+   <label>Sua senha</label><input id="delPass" type="password" autocomplete="current-password">
+   <button class="btn red" id="btnDelete">Excluir conta pra sempre</button>
+  </div>
+  <p class="log" id="errLog"></p>
+  <div style="text-align:center"><button class="btn ghost small" id="btnCopyErr">Copiar log de erros</button></div>
+ </section>
+</div>
+
+<nav class="nav">
+ <button data-tab="hoje" class="on">🐶<br>Hoje</button>
+ <button data-tab="agenda">📅<br>Agenda</button>
+ <button data-tab="servicos">✂️<br>Serviços</button>
+ <button data-tab="mais">•••<br>Mais</button>
+</nav>
+
+<div class="block" id="expiredBlock"><div class="sheet">
+ <div class="big">🐾</div><h2 id="expiredTitle">Seu plano venceu</h2>
+ <p class="muted">Seus dados estão guardadinhos. Renove por R$ 19,90 (30 dias, Pix ou cartão) e volte a usar tudo na hora. Se já pagou, aguarde uns segundos e toque em Atualizar.</p>
+ <button class="btn orange" id="btnRenewBlock">💳 Renovar Pro — R$ 19,90</button>
+ <button class="btn ghost" id="btnRefreshBlock" style="margin-top:8px">Já paguei — atualizar</button>
+ <button class="btn ghost" id="btnNoRenew" style="margin-top:8px">Não renovar (excluir conta)</button>
+ <button class="btn ghost" id="btnLogoutBlock" style="margin-top:8px">Sair</button>
+</div></div>
+
+<div class="toast" id="toast"></div>
+<script src="/common.js"></script>
+<script>
+// ---- log de erros local (discreto, no rodapé da aba Mais) ----
+function logErr(m){try{const a=JSON.parse(localStorage.getItem('banhoai_errors')||'[]');a.unshift({quando:new Date().toLocaleString('pt-BR'),erro:String(m).slice(0,300)});localStorage.setItem('banhoai_errors',JSON.stringify(a.slice(0,20)))}catch(_){}}
+window.addEventListener('error',e=>logErr(e.message));
+window.addEventListener('unhandledrejection',e=>logErr((e.reason&&e.reason.message)||e.reason));
+
+// ---- sessão ----
+let token=localStorage.getItem('banhoai_token');
+let user=null; try{user=JSON.parse(localStorage.getItem('banhoai_user')||'null')}catch(_){}
+if(!token||!user||!user.id)location.href='/';
+function bridgeSession(){try{if(window.AndroidBridge&&AndroidBridge.setSession)AndroidBridge.setSession(token,String(user.id))}catch(_){}}
+bridgeSession();
+
+const STAGES=['aguardando','no banho','na tosa','pronto'];
+const STAGE_LABEL={aguardando:'⏳ Aguardando','no banho':'🛁 No banho','na tosa':'✂️ Na tosa',pronto:'✅ Pronto'};
+const DEFAULT_SERVICES=[{name:'Banho',price:50,duration:60},{name:'Tosa',price:60,duration:60},{name:'Banho+Tosa',price:90,duration:90},{name:'Hidratação',price:40,duration:30},{name:'Unha',price:20,duration:15}];
+let appts=[],services=[],inactive=[],editingSvc=null,newSize='M';
+
+const slugify=s=>(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+const todayStr=()=>new Date().toLocaleDateString('en-CA');
+const fmtDate=d=>{if(!d)return'';const x=new Date(d+'T12:00:00');return x.toLocaleDateString('pt-BR',{weekday:'short',day:'2-digit',month:'2-digit'})};
+const first=n=>String(n||'').trim().split(' ')[0];
+const shopName=()=>user.barbershop_name||user.name||'Meu pet shop';
+const shareUrl=()=>location.origin+'/b/'+slugify(shopName());
+const byWhen=(a,b)=>a.date===b.date?String(a.time).localeCompare(String(b.time)):String(a.date).localeCompare(String(b.date));
+
+function daysLeft(){if(!user.expires_at)return null;return Math.ceil((new Date(user.expires_at)-Date.now())/864e5)}
+function isExpired(){return user.expires_at&&new Date(user.expires_at).getTime()<=Date.now()}
+
+function renderPlan(){
+  $('#shopName').textContent=shopName();
+  $('#moreShop').textContent=shopName();
+  $('#shareUrl').textContent=shareUrl();
+  const pro=user.plan==='pro',dl=daysLeft();
+  $('#planPill').textContent=pro?'⭐ PRO':'🎁 Teste grátis';
+  $('#planPill').className='pill'+(isExpired()?' red':(dl!==null&&dl<=5?' orange':''));
+  const venc=user.expires_at?new Date(user.expires_at).toLocaleDateString('pt-BR'):'—';
+  $('#planText').textContent=isExpired()?(pro?'Seu PRO venceu em ':'Seu teste grátis acabou em ')+venc+'.'
+    :(pro?'PRO ativo até ':'Teste grátis até ')+venc+(dl!==null?' ('+dl+(dl===1?' dia':' dias')+')':'')+'.';
+  $('#btnRenew').textContent=(pro?'💳 Renovar Pro':'💳 Assinar Pro')+' — R$ 19,90 / 30 dias';
+  if(isExpired()){
+    $('#expiredTitle').textContent=pro?'Seu PRO venceu 🐾':'Seu teste grátis acabou 🐾';
+    $('#expiredBlock').style.display='flex';$('#planWarn').innerHTML='';
+  }else{
+    $('#expiredBlock').style.display='none';
+    $('#planWarn').innerHTML=(dl!==null&&dl<=5)
+      ?'<div class="warn">⚠️ '+(pro?'Seu PRO vence':'Seu teste grátis acaba')+(dl===1?' amanhã':' em '+dl+' dias')+'.<div class="row" style="margin-top:10px"><button class="btn orange small grow" onclick="renew()">Renovar — R$ 19,90</button><button class="btn ghost small grow" onclick="goDelete()">Não renovar</button></div></div>':'';
+  }
+}
+window.goDelete=()=>{$('#expiredBlock').style.display='none';showTab('mais');setTimeout(()=>$('#delPass').focus(),100)};
+
+async function renew(){
+  try{toast('Abrindo pagamento…');const d=await api('/api/auth/upgrade',{method:'POST',body:JSON.stringify({userId:user.id})});
+    if(d.checkoutUrl)location.href=d.checkoutUrl;else toast('Não foi possível gerar o pagamento agora.')}
+  catch(x){logErr(x.message);toast(x.message)}
+}
+window.renew=renew;
+$('#btnRenew').onclick=renew;$('#btnRenewBlock').onclick=renew;
+$('#btnRefreshBlock').onclick=()=>location.reload();
+$('#btnNoRenew').onclick=goDelete;
+
+// ---- abas ----
+function showTab(t){
+  $$('.tab').forEach(s=>s.classList.toggle('on',s.id==='tab-'+t));
+  $$('.nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));
+  window.scrollTo(0,0);
+}
+$$('.nav button').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+
+// ---- mensagens WhatsApp ----
+function waMsg(kind,a){
+  const pet=a.pet_name||'seu pet',tutor=first(a.customer_name),loja=shopName();
+  const quando=fmtDate(a.date)+' às '+a.time;
+  if(kind==='confirmar')return 'Olá '+tutor+'! Aqui é da '+loja+' 🐾 O banho do '+pet+' está confirmado: '+quando+' ('+(a.service_name||'banho')+'). Qualquer coisa é só chamar aqui!';
+  if(kind==='buscar')return 'Olá '+tutor+'! Aqui é da '+loja+' 🚕 Estou saindo pra buscar o '+pet+' no endereço que você deixou. Deixa ele prontinho, por favor!';
+  if(kind==='pronto')return 'Olá '+tutor+'! Aqui é da '+loja+' 🐶 O '+pet+' já está prontinho, cheiroso e esperando você!';
+  if(kind==='recusar')return 'Olá '+tutor+', aqui é da '+loja+'. Infelizmente não vou conseguir atender o '+pet+' '+quando+'. Me chama aqui que a gente marca outro horário? 🐾';
+  if(kind==='retorno')return 'Olá '+tutor+'! Aqui é da '+loja+' 🐾 Faz um tempinho que o '+pet+' não vem tomar banho. Que tal agendar? É só pelo link: '+shareUrl();
+  return '';
+}
+function openWa(a,kind){
+  const url=wa(a.customer_phone,waMsg(kind,a));
+  const w=window.open(url,'_blank');if(!w)location.href=url;
+}
+
+// ---- cartão de agendamento ----
+function apptCard(a,opts={}){
+  const stage=STAGES.includes(a.stage)?a.stage:'aguardando';
+  const idx=STAGES.indexOf(stage);
+  const bar=STAGES.map((s,i)=>'<span class="'+(i<idx?'done':i===idx?'now':'')+'">'+STAGE_LABEL[s]+'</span>').join('');
+  const next=STAGES[idx+1];
+  let btns='';
+  if(a.status==='pending'){
+    btns='<div class="row"><button class="btn teal small grow" onclick="acceptAppt(\''+a.id+'\')">✅ Aceitar</button>'
+        +'<button class="btn red small grow" onclick="refuseAppt(\''+a.id+'\')">Recusar</button></div>';
+  }else{
+    if(opts.stage&&next)btns+='<button class="btn teal" onclick="advanceStage(\''+a.id+'\')">Avançar: '+STAGE_LABEL[next]+' →</button>';
+    if(opts.stage&&!next)btns+='<button class="btn wa" onclick="waBtn(\''+a.id+'\',\'pronto\')">💬 Avisar: pet pronto</button>';
+    btns+='<div class="row" style="margin-top:8px">'
+      +'<button class="btn wa small grow" onclick="waBtn(\''+a.id+'\',\'confirmar\')">💬 Confirmar</button>'
+      +(a.taxi?'<button class="btn wa small grow" onclick="waBtn(\''+a.id+'\',\'buscar\')">🚕 Buscar o pet</button>':'')
+      +'<button class="btn wa small grow" onclick="waBtn(\''+a.id+'\',\'pronto\')">💬 Pet pronto</button></div>';
+    if(opts.cancel)btns+='<div style="text-align:right;margin-top:6px"><button class="btn ghost small" onclick="cancelAppt(\''+a.id+'\')">Cancelar</button></div>';
+  }
+  return '<div class="appt"><div class="row"><b class="grow" style="font-size:18px">'+esc(a.time)+' · '+esc(a.pet_name||'Pet')+'</b>'
+    +(a.status==='pending'?'<span class="pill orange">pendente</span>':'<span class="pill">'+esc(a.service_name||'')+'</span>')+'</div>'
+    +'<div class="muted">'+esc(a.customer_name)+' · '+esc(a.pet_breed||'')+(a.pet_breed?' · ':'')+'porte '+esc(a.pet_size||'M')
+    +(a.service_price?' · '+money(a.service_price):'')+'</div>'
+    +(a.taxi?'<div>🚕 <b>Táxi dog:</b> '+esc(a.taxi_address||'endereço não informado')+'</div>':'')
+    +(opts.stage&&a.status!=='pending'?'<div class="stagebar">'+bar+'</div>':'')
+    +btns+'</div>';
+}
+const findAppt=id=>appts.find(a=>String(a.id)===String(id));
+window.waBtn=(id,kind)=>{const a=findAppt(id);if(a)openWa(a,kind)};
+
+window.advanceStage=async id=>{
+  const a=findAppt(id);if(!a)return;
+  const next=STAGES[STAGES.indexOf(STAGES.includes(a.stage)?a.stage:'aguardando')+1];if(!next)return;
+  a.stage=next;renderAll();
+  try{await api('/api/appointments/'+id,{method:'PATCH',body:JSON.stringify({stage:next})});
+    if(next==='pronto')toast('✅ '+(a.pet_name||'Pet')+' pronto! Toque em “Avisar: pet pronto”.')}
+  catch(x){logErr(x.message);toast(x.message);load()}
+};
+window.acceptAppt=async id=>{
+  const a=findAppt(id);if(!a)return;
+  try{await api('/api/appointments/'+id+'/status',{method:'PATCH',body:JSON.stringify({status:'confirmed'})});
+    a.status='confirmed';renderAll();toast('✅ Aceito! Abrindo WhatsApp do tutor…');openWa(a,'confirmar')}
+  catch(x){logErr(x.message);toast(x.message)}
+};
+window.refuseAppt=async id=>{
+  const a=findAppt(id);if(!a)return;
+  if(!confirm('Recusar o agendamento de '+(a.pet_name||a.customer_name)+' '+fmtDate(a.date)+' às '+a.time+'?'))return;
+  try{await api('/api/appointments/'+id,{method:'DELETE'});
+    appts=appts.filter(x=>String(x.id)!==String(id));renderAll();toast('Recusado. Avisando o tutor…');openWa(a,'recusar')}
+  catch(x){logErr(x.message);toast(x.message)}
+};
+window.cancelAppt=async id=>{
+  const a=findAppt(id);if(!a)return;
+  if(!confirm('Cancelar o agendamento de '+(a.pet_name||a.customer_name)+' '+fmtDate(a.date)+' às '+a.time+'?'))return;
+  try{await api('/api/appointments/'+id,{method:'DELETE'});appts=appts.filter(x=>String(x.id)!==String(id));renderAll();toast('Cancelado.')}
+  catch(x){logErr(x.message);toast(x.message)}
+};
+
+// ---- render ----
+function renderAll(){
+  const today=todayStr();
+  const pending=appts.filter(a=>a.status==='pending'&&a.date>=today).sort(byWhen);
+  const todayList=appts.filter(a=>a.date===today&&a.status==='confirmed').sort(byWhen);
+  const future=appts.filter(a=>a.date>today&&a.status!=='cancelled').sort(byWhen);
+  const now=new Date(),nowHM=String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
+  const next=todayList.find(a=>a.time>=nowHM&&a.stage!=='pronto')||future.find(a=>a.status==='confirmed');
+  const period=now.getHours()<12?'Bom dia':now.getHours()<18?'Boa tarde':'Boa noite';
+  $('#robotTitle').textContent=period+', '+first(user.name)+'! 🐾';
+  let txt=todayList.length?(todayList.length+(todayList.length===1?' pet hoje.':' pets hoje.')):'Nenhum pet confirmado pra hoje ainda.';
+  if(pending.length)txt+=' '+pending.length+(pending.length===1?' pendente esperando seu aceite.':' pendentes esperando seu aceite.');
+  if(next)txt+=' Próximo: '+(next.pet_name||'pet')+' '+(next.date===today?'hoje':fmtDate(next.date))+' às '+next.time+'.';
+  $('#robotText').textContent=txt;
+
+  $('#pendingBox').innerHTML=pending.length?'<h2>🔔 Pendentes ('+pending.length+')</h2>'+pending.map(a=>apptCard(a)).join(''):'';
+  $('#todayList').innerHTML=todayList.length?todayList.map(a=>apptCard(a,{stage:true})).join('')
+    :'<div class="card"><p class="muted" style="margin:0">Nada por aqui ainda. Compartilhe seu link na aba Agenda ou crie um agendamento manual. 🐾</p></div>';
+
+  $('#inactiveBox').innerHTML=inactive.length?'<h2>💬 Tutores sumidos</h2>'+inactive.slice(0,5).map((c,ci)=>{
+    const dias=Math.floor((Date.now()-new Date(c.lastVisit+'T12:00:00'))/864e5);
+    return '<div class="appt"><div class="row"><b class="grow">'+esc(c.name)+'</b><span class="pill orange">há '+dias+' dias</span></div>'
+      +'<button class="btn wa" style="margin-top:8px" onclick="inactiveWa('+ci+')">💬 Chamar pra voltar</button></div>'}).join(''):'';
+
+  // agenda agrupada
+  if(!future.length)$('#agendaList').innerHTML='<div class="card"><p class="muted" style="margin:0">Nenhum agendamento nos próximos dias.</p></div>';
+  else{
+    let html='',last='';
+    for(const a of future){if(a.date!==last){last=a.date;html+='<h3>'+fmtDate(a.date)+'</h3>'}html+=apptCard(a,{cancel:true})}
+    $('#agendaList').innerHTML=html;
+  }
+  renderServices();
+  // select de serviços do novo agendamento
+  const list=services.length?services:DEFAULT_SERVICES;
+  $('#nfService').innerHTML=list.map((s,i)=>'<option value="'+i+'">'+esc(s.name)+' — '+money(s.price)+'</option>').join('');
+}
+window.inactiveWa=ci=>{
+  const c=inactive[ci];if(!c)return;
+  const url=wa(c.phone,'Olá '+first(c.name)+'! Aqui é da '+shopName()+' 🐾 Faz um tempinho que seu pet não vem tomar banho. Que tal agendar? É só pelo link: '+shareUrl());
+  const w=window.open(url,'_blank');if(!w)location.href=url;
+};
+
+// ---- serviços ----
+function renderServices(){
+  if(!services.length){
+    $('#serviceList').innerHTML='<div class="card"><b>Comece com os serviços padrão?</b><p class="muted">Você pode mudar preço e duração depois.</p>'
+      +DEFAULT_SERVICES.map((s,i)=>'<div class="row" style="margin:8px 0"><span class="grow"><b>'+esc(s.name)+'</b> · '+money(s.price)+' · '+s.duration+' min</span>'
+      +'<button class="btn teal small" onclick="addDefaultSvc('+i+')">Adicionar</button></div>').join('')
+      +'<button class="btn orange" style="margin-top:10px" onclick="addAllDefaultSvc()">Adicionar todos</button></div>';
+    return;
+  }
+  $('#serviceList').innerHTML=services.map(s=>'<div class="appt"><div class="row"><b class="grow" style="font-size:17px">'+esc(s.name)+'</b><span class="pill">'+money(s.price)+'</span></div>'
+    +'<div class="muted">'+esc(s.duration||30)+' min</div>'
+    +'<div class="row" style="margin-top:8px"><button class="btn ghost small grow" onclick="editSvc(\''+s.id+'\')">Editar</button>'
+    +'<button class="btn red small grow" onclick="delSvc(\''+s.id+'\')">Excluir</button></div></div>').join('');
+}
+async function createSvc(s){return api('/api/services',{method:'POST',body:JSON.stringify({barberId:user.id,name:s.name,price:Number(s.price),duration:Number(s.duration)})})}
+window.addDefaultSvc=async i=>{try{await createSvc(DEFAULT_SERVICES[i]);toast('Serviço adicionado!');load()}catch(x){logErr(x.message);toast(x.message)}};
+window.addAllDefaultSvc=async()=>{try{for(const s of DEFAULT_SERVICES)await createSvc(s);toast('Serviços adicionados! 🐾');load()}catch(x){logErr(x.message);toast(x.message)}};
+window.editSvc=id=>{
+  const s=services.find(x=>String(x.id)===String(id));if(!s)return;
+  editingSvc=id;$('#svcFormTitle').textContent='Editar serviço';
+  $('#sfName').value=s.name;$('#sfPrice').value=s.price;$('#sfDur').value=s.duration||30;
+  $('#sfCancel').style.display='';$('#sfName').focus();
+};
+window.delSvc=async id=>{
+  const s=services.find(x=>String(x.id)===String(id));
+  if(!confirm('Excluir o serviço '+(s?s.name:'')+'?'))return;
+  try{await api('/api/services/'+id,{method:'DELETE'});toast('Excluído.');load()}catch(x){logErr(x.message);toast(x.message)}
+};
+$('#sfCancel').onclick=()=>{editingSvc=null;$('#svcForm').reset();$('#svcFormTitle').textContent='Novo serviço';$('#sfCancel').style.display='none'};
+$('#svcForm').onsubmit=async e=>{
+  e.preventDefault();
+  const body={name:$('#sfName').value.trim(),price:Number(String($('#sfPrice').value).replace(',','.')),duration:Number($('#sfDur').value)||30};
+  if(!body.name||!(body.price>=0))return toast('Confira nome e preço.');
+  try{
+    if(editingSvc)await api('/api/services/'+editingSvc,{method:'PUT',body:JSON.stringify(body)});
+    else await createSvc(body);
+    editingSvc=null;$('#svcForm').reset();$('#svcFormTitle').textContent='Novo serviço';$('#sfCancel').style.display='none';
+    toast('Serviço salvo! ✂️');load();
+  }catch(x){logErr(x.message);toast(x.message)}
+};
+
+// ---- novo agendamento manual ----
+$('#btnNew').onclick=()=>{
+  const f=$('#newForm');const open=f.style.display==='none';
+  f.style.display=open?'':'none';
+  if(open){$('#nfDate').value=todayStr();$('#nfTutor').focus()}
+};
+$$('#nfSize .chip').forEach(c=>c.onclick=()=>{newSize=c.dataset.v;$$('#nfSize .chip').forEach(x=>x.classList.toggle('on',x===c))});
+$('#nfTaxi').onchange=e=>{$('#nfTaxiBox').style.display=e.target.checked?'':'none'};
+$('#newForm').onsubmit=async e=>{
+  e.preventDefault();
+  const list=services.length?services:DEFAULT_SERVICES;
+  const svc=list[Number($('#nfService').value)]||list[0];
+  const taxi=$('#nfTaxi').checked;
+  if(taxi&&!$('#nfTaxiAddr').value.trim())return toast('Informe o endereço pra buscar o pet.');
+  try{
+    await api('/api/appointments',{method:'POST',body:JSON.stringify({
+      barberId:user.id,customerName:$('#nfTutor').value.trim(),customerPhone:$('#nfPhone').value.trim(),
+      petName:$('#nfPet').value.trim(),petBreed:$('#nfBreed').value.trim(),petSize:newSize,
+      serviceId:svc.id||null,serviceName:svc.name,servicePrice:Number(svc.price)||0,
+      date:$('#nfDate').value,time:$('#nfTime').value,taxi,taxiAddress:taxi?$('#nfTaxiAddr').value.trim():'',
+      status:'confirmed',stage:'aguardando'})});
+    toast('Agendamento salvo! 🐶');$('#newForm').reset();$('#newForm').style.display='none';$('#nfTaxiBox').style.display='none';load();
+  }catch(x){logErr(x.message);toast(x.message)}
+};
+
+// ---- compartilhar ----
+$('#btnCopyLink').onclick=async()=>{
+  try{await navigator.clipboard.writeText(shareUrl());toast('Link copiado! Cole no WhatsApp 🐾')}
+  catch(_){prompt('Copie seu link:',shareUrl())}
+};
+$('#btnShare').onclick=async()=>{
+  const text='🐾 Agende o banho do seu pet na '+shopName()+' pelo link: '+shareUrl();
+  if(navigator.share){try{await navigator.share({title:shopName(),text,url:shareUrl()});return}catch(_){}}
+  const w=window.open('https://wa.me/?text='+encodeURIComponent(text),'_blank');if(!w)location.href='https://wa.me/?text='+encodeURIComponent(text);
+};
+
+// ---- sair / excluir / log ----
+function logout(){
+  try{if(window.AndroidBridge&&AndroidBridge.clearSession)AndroidBridge.clearSession()}catch(_){}
+  localStorage.removeItem('banhoai_token');localStorage.removeItem('banhoai_user');location.href='/';
+}
+$('#btnLogout').onclick=logout;$('#btnLogoutBlock').onclick=logout;
+$('#btnDelete').onclick=async()=>{
+  const pass=$('#delPass').value;
+  if(!pass)return toast('Digite sua senha pra confirmar.');
+  if(!confirm('Excluir sua conta e TODOS os agendamentos pra sempre?'))return;
+  try{await api('/api/auth/me',{method:'DELETE',body:JSON.stringify({password:pass})});
+    toast('Conta excluída.');logout()}
+  catch(x){logErr(x.message);toast(x.message)}
+};
+function renderErrLog(){
+  let a=[];try{a=JSON.parse(localStorage.getItem('banhoai_errors')||'[]')}catch(_){}
+  $('#errLog').textContent=a.length?('Log de erros ('+a.length+'): '+a[0].quando+' — '+a[0].erro):'Sem erros registrados neste aparelho.';
+}
+$('#btnCopyErr').onclick=async()=>{
+  let a=[];try{a=JSON.parse(localStorage.getItem('banhoai_errors')||'[]')}catch(_){}
+  const txt=a.length?a.map(x=>x.quando+' — '+x.erro).join('\n'):'Sem erros registrados.';
+  try{await navigator.clipboard.writeText(txt);toast('Log copiado!')}catch(_){prompt('Copie o log:',txt)}
+};
+
+// ---- carregar ----
+async function load(){
+  renderPlan();renderErrLog();
+  try{
+    const fresh=await api('/api/barber/'+user.id);
+    if(fresh&&fresh.id){user={...user,...fresh};localStorage.setItem('banhoai_user',JSON.stringify(user));bridgeSession();renderPlan()}
+  }catch(x){logErr(x.message)}
+  try{
+    const [stats,svcs,ina]=await Promise.all([
+      api('/api/barber/dashboard-stats/'+user.id),
+      api('/api/services/'+user.id).catch(()=>[]),
+      api('/api/barber/inactive-clients/'+user.id).catch(()=>[]),
+    ]);
+    appts=Array.isArray(stats.todosAgendamentos)?stats.todosAgendamentos:[];
+    services=Array.isArray(svcs)?svcs:[];
+    inactive=Array.isArray(ina)?ina:[];
+    renderAll();
+  }catch(x){logErr(x.message);toast(x.message)}
+}
+if(new URLSearchParams(location.search).get('pagamento')==='retorno')
+  setTimeout(()=>toast('Pagamento recebido? Seu plano atualiza em instantes. 🐾'),600);
+load();
+setInterval(load,60000);
+</script></body></html>
