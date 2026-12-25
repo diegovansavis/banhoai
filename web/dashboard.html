@@ -203,7 +203,8 @@ window.addEventListener('unhandledrejection',e=>logErr((e.reason&&e.reason.messa
 // ---- sessão ----
 let token=localStorage.getItem('banhoai_token');
 let user=null; try{user=JSON.parse(localStorage.getItem('banhoai_user')||'null')}catch(_){}
-if(!token||!user||!user.id)location.href='/';
+const hasSession=!!(token&&user&&user.id);
+if(!hasSession){user={};location.replace('/')}
 function bridgeSession(){try{if(window.AndroidBridge&&AndroidBridge.setSession)AndroidBridge.setSession(token,String(user.id))}catch(_){}}
 bridgeSession();
 
@@ -224,13 +225,13 @@ const slugify=s=>(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]
 const todayStr=()=>new Date().toLocaleDateString('en-CA');
 const fmtDate=d=>{if(!d)return'';const x=new Date(String(d).slice(0,10)+'T12:00:00');return isNaN(x)?String(d):x.toLocaleDateString('pt-BR',{weekday:'short',day:'2-digit',month:'2-digit'})};
 const first=n=>String(n||'').trim().split(' ')[0];
-const shopName=()=>user.barbershop_name||user.shopName||user.name||'Meu pet shop';
+const shopName=()=>(user&&user.barbershop_name)||(user&&user.shopName)||(user&&user.name)||'Meu pet shop';
 const shareUrl=()=>location.origin+'/b/'+slugify(shopName());
 const byWhen=(a,b)=>a.date===b.date?String(a.time).localeCompare(String(b.time)):String(a.date).localeCompare(String(b.date));
 const num=v=>{const n=Number(String(v==null?'':v).replace(',','.'));return isNaN(n)?0:n};
 
 // ---- configurações da loja (aceita snake_case e camelCase) ----
-const pick=(...keys)=>{for(const k of keys)if(user[k]!==undefined&&user[k]!==null&&user[k]!=='')return user[k];return undefined};
+const pick=(...keys)=>{for(const k of keys)if(user&&user[k]!==undefined&&user[k]!==null&&user[k]!=='')return user[k];return undefined};
 function parseDays(v){
   if(v===undefined||v===null||v==='')return [1,2,3,4,5,6];
   let arr=v;
@@ -267,8 +268,8 @@ const svcPricesHtml=s=>'<span class="price-tag">🐶 P '+money(priceFor(s,'P'))+
   +'<span class="price-tag">🐕 M '+money(priceFor(s,'M'))+'</span>'
   +'<span class="price-tag">🦮 G '+money(priceFor(s,'G'))+'</span>';
 
-function daysLeft(){if(!user.expires_at)return null;return Math.ceil((new Date(user.expires_at)-Date.now())/864e5)}
-function isExpired(){return user.expires_at&&new Date(user.expires_at).getTime()<=Date.now()}
+function daysLeft(){if(!user||!user.expires_at)return null;return Math.ceil((new Date(user.expires_at)-Date.now())/864e5)}
+function isExpired(){return !!(user&&user.expires_at)&&new Date(user.expires_at).getTime()<=Date.now()}
 
 function renderPlan(){
   $('#shopName').textContent=shopName();
@@ -278,10 +279,10 @@ function renderPlan(){
   $('#moreShop').textContent=shopName();
   $('#shareUrl').textContent=shareUrl();
   $('#shareUrl2').textContent=shareUrl();
-  const pro=user.plan==='pro',dl=daysLeft();
+  const pro=!!user&&user.plan==='pro',dl=daysLeft();
   $('#planPill').textContent=pro?'⭐ PRO':'🎁 Teste grátis';
   $('#planPill').className='pill'+(isExpired()?' red':(dl!==null&&dl<=5?' orange':''));
-  const venc=user.expires_at?new Date(user.expires_at).toLocaleDateString('pt-BR'):'—';
+  const venc=user&&user.expires_at?new Date(user.expires_at).toLocaleDateString('pt-BR'):'—';
   $('#planText').textContent=isExpired()?(pro?'Seu PRO venceu em ':'Seu teste grátis acabou em ')+venc+'.'
     :(pro?'PRO ativo até ':'Teste grátis até ')+venc+(dl!==null?' ('+dl+(dl===1?' dia':' dias')+')':'')+'.';
   $('#btnRenew').textContent=(pro?'💳 Renovar Pro':'💳 Assinar Pro')+' — R$ 29,90 / 30 dias';
@@ -760,6 +761,7 @@ $('#btnCopyErr').onclick=async()=>{
 // ---- carregar ----
 let firstLoad=true;
 async function load(){
+  if(!hasSession)return;
   renderPlan();renderErrLog();fillSettings();
   try{
     const fresh=await api('/api/barber/'+user.id);
@@ -791,11 +793,10 @@ async function load(){
 }
 // Retorno do checkout InfinitePay (renovação): confirma no servidor,
 // que valida na InfinitePay antes de somar os 30 dias.
-(async()=>{const q=new URLSearchParams(location.search);if(!q.get('order_nsu'))return;
+(async()=>{if(!hasSession)return;const q=new URLSearchParams(location.search);if(!q.get('order_nsu'))return;
 try{const d=await api('/api/payments/confirm',{method:'POST',body:JSON.stringify({order_nsu:q.get('order_nsu'),transaction_nsu:q.get('transaction_nsu'),slug:q.get('slug')})});
 toast(d.success?'✅ Pro ativo por mais 30 dias! 🐾':(d.message||'Pagamento ainda não confirmado.'));
 if(d.success)setTimeout(load,800)}catch(_){toast('Se você já pagou, aguarde alguns segundos e toque em Atualizar.')}
 history.replaceState({},'',location.pathname)})();
-load();
-setInterval(load,60000);
+if(hasSession){load();setInterval(load,60000)}
 </script></body></html>

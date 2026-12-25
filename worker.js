@@ -507,13 +507,13 @@ export default {
     const method = req.method;
     try {
       // ---------- health ----------
-      if (path === '/api/health') return json({ app: 'BanhoAí', status: 'ok', version: '1.4', paymentConfigured: true, paymentProvider: 'infinitepay' });
+      if (path === '/api/health') return json({ app: 'BanhoAí', status: 'ok', version: '1.5', paymentConfigured: true, paymentProvider: 'infinitepay' });
       // ---------- admin login ----------
       if (path === '/api/admin/login' && method === 'POST') {
         if (!env.ADMIN_EMAIL || !env.ADMIN_PASSWORD_HASH) return json({ error: 'Admin não configurado.' }, 503);
         if ((body.email || '').toLowerCase() !== env.ADMIN_EMAIL.toLowerCase() || !(await checkPassword(body.password || '', env.ADMIN_PASSWORD_HASH))) {
           await logError(env, 'servidor', '/api/admin/login', 'Login admin recusado (credenciais inválidas)', '');
-          return json({ error: 'Credenciais inválidas.' }, 401);
+          return json({ error: user ? 'Senha errada. Confira e tente de novo.' : 'E-mail não cadastrado. Confira o e-mail ou crie sua conta.' }, 401);
         }
         await logError(env, 'servidor/acao', '/api/admin/login', 'Login admin realizado', '');
         return json({ success: true, token: await makeToken(env, { role: 'admin' }) });
@@ -552,7 +552,7 @@ export default {
           return json({ message: 'Este e-mail não pode ser utilizado para criar uma nova conta.' }, 403);
         const barbers = await all(env, 'barbers');
         if (barbers.some(b => (b.email || '').toLowerCase() === email.toLowerCase()))
-          { await logError(env, 'servidor', '/api/auth/register-now', 'Cadastro recusado: e-mail já cadastrado', 'plano ' + plan); return json({ message: 'Este e-mail já está cadastrado.' }, 400); }
+          { await logError(env, 'servidor', '/api/auth/register-now', 'Cadastro recusado: e-mail já cadastrado', 'plano ' + plan); return json({ message: 'Este e-mail já está cadastrado. Toque em Entrar pra acessar sua conta.' }, 400); }
         const base = {
           email, name, barbershop_name: barbershopName, password: await pbkdf2(password),
           cpf, phone, cep, address, address_number: addressNumber, complement: complement || null, city, state,
@@ -574,7 +574,7 @@ export default {
       if ((path === '/api/login' || path === '/api/auth/login') && method === 'POST') {
         const barbers = await all(env, 'barbers');
         const user = barbers.find(b => (b.email || '').toLowerCase() === (body.email || '').toLowerCase());
-        if (!user || !(await checkPassword(body.password || '', user.password))) { await logError(env, 'servidor', '/api/login', user ? 'Login recusado: senha errada' : 'Login recusado: e-mail não cadastrado', ''); return json({ error: 'Credenciais inválidas.' }, 401); }
+        if (!user || !(await checkPassword(body.password || '', user.password))) { await logError(env, 'servidor', '/api/login', user ? 'Login recusado: senha errada' : 'Login recusado: e-mail não cadastrado', ''); return json({ error: user ? 'Senha errada. Confira e tente de novo.' : 'E-mail não cadastrado. Confira o e-mail ou crie sua conta.' }, 401); }
         if (user.status !== 'active') { await logError(env, 'servidor', '/api/login', 'Login recusado: conta não ativada (pagamento pendente)', user.barbershop_name || ''); return json({ error: 'Conta não ativada. Realize o pagamento.' }, 403); } await ensureShopDefaults(env,user); await logError(env, 'servidor/acao', '/api/login', 'Login realizado', user.barbershop_name || '');
         return json({ message: 'Login realizado com sucesso!', user: ownBarber(user), token: await makeToken(env, { role: 'barber', id: user.id }) });
       }
