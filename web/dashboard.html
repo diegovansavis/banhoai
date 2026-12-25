@@ -138,8 +138,9 @@
   <div class="card">
    <div class="row"><b class="grow" id="moreShop">Meu pet shop</b><span class="pill" id="planPill">—</span></div>
    <p class="muted" id="planText"></p>
-   <button class="btn orange" id="btnRenew">💳 Renovar Pro — R$ 19,90 / 30 dias</button>
-   <p class="muted" style="font-size:14px">Pix ou cartão. Renovar antes soma 30 dias ao que você já tem.</p>
+   <button class="btn orange" id="btnRenew">💳 Renovar Pro — R$ 29,90 / 30 dias</button>
+   <p class="muted" style="font-size:14px">Pix ou cartão via InfinitePay, sem recorrência automática. Cada pagamento soma 30 dias ao vencimento atual e libera só após a confirmação.</p>
+   <button class="btn ghost" id="btnNoRenewMore" style="margin-top:8px">Não renovar</button>
   </div>
   <div class="card">
    <b>🐾 Como usar</b>
@@ -157,7 +158,7 @@
    <button class="btn red" id="btnDelete">Excluir conta pra sempre</button>
   </div>
   <p class="log" id="errLog"></p>
-  <div style="text-align:center"><button class="btn ghost small" id="btnCopyErr">Copiar log de erros</button></div>
+  <div style="text-align:center"><button class="btn ghost small" id="btnCopyErr">Copiar log de erros</button> <a class="btn ghost small" href="/admin.html">Painel admin</a></div>
  </section>
 </div>
 
@@ -172,8 +173,8 @@
 
 <div class="block" id="expiredBlock"><div class="sheet">
  <div class="big">🐾</div><h2 id="expiredTitle">Seu plano venceu</h2>
- <p class="muted">Seus dados estão guardadinhos. Renove por R$ 19,90 (30 dias, Pix ou cartão) e volte a usar tudo na hora. Se já pagou, aguarde uns segundos e toque em Atualizar.</p>
- <button class="btn orange" id="btnRenewBlock">💳 Renovar Pro — R$ 19,90</button>
+ <p class="muted">Seus dados estão guardadinhos. Renove por R$ 29,90 (30 dias, Pix ou cartão) e volte a usar tudo na hora. Se já pagou, aguarde uns segundos e toque em Atualizar.</p>
+ <button class="btn orange" id="btnRenewBlock">💳 Renovar Pro — R$ 29,90</button>
  <button class="btn ghost" id="btnRefreshBlock" style="margin-top:8px">Já paguei — atualizar</button>
  <button class="btn ghost" id="btnNoRenew" style="margin-top:8px">Não renovar (excluir conta)</button>
  <button class="btn ghost" id="btnLogoutBlock" style="margin-top:8px">Sair</button>
@@ -283,14 +284,14 @@ function renderPlan(){
   const venc=user.expires_at?new Date(user.expires_at).toLocaleDateString('pt-BR'):'—';
   $('#planText').textContent=isExpired()?(pro?'Seu PRO venceu em ':'Seu teste grátis acabou em ')+venc+'.'
     :(pro?'PRO ativo até ':'Teste grátis até ')+venc+(dl!==null?' ('+dl+(dl===1?' dia':' dias')+')':'')+'.';
-  $('#btnRenew').textContent=(pro?'💳 Renovar Pro':'💳 Assinar Pro')+' — R$ 19,90 / 30 dias';
+  $('#btnRenew').textContent=(pro?'💳 Renovar Pro':'💳 Assinar Pro')+' — R$ 29,90 / 30 dias';
   if(isExpired()){
     $('#expiredTitle').textContent=pro?'Seu PRO venceu 🐾':'Seu teste grátis acabou 🐾';
     $('#expiredBlock').style.display='flex';$('#planWarn').innerHTML='';
   }else{
     $('#expiredBlock').style.display='none';
     $('#planWarn').innerHTML=(dl!==null&&dl<=5)
-      ?'<div class="warn">⚠️ '+(pro?'Seu PRO vence':'Seu teste grátis acaba')+(dl===1?' amanhã':' em '+dl+' dias')+'.<div class="row" style="margin-top:10px"><button class="btn orange small grow" onclick="renew()">Renovar — R$ 19,90</button><button class="btn ghost small grow" onclick="goDelete()">Não renovar</button></div></div>':'';
+      ?'<div class="warn">⚠️ '+(pro?'Seu PRO vence':'Seu teste grátis acaba')+(dl===1?' amanhã':' em '+dl+' dias')+'.<div class="row" style="margin-top:10px"><button class="btn orange small grow" onclick="renew()">Renovar — R$ 29,90</button><button class="btn ghost small grow" onclick="goDelete()">Não renovar</button></div></div>':'';
   }
 }
 window.goDelete=()=>{$('#expiredBlock').style.display='none';showTab('mais');setTimeout(()=>$('#delPass').focus(),100)};
@@ -301,7 +302,7 @@ async function renew(){
   catch(x){logErr(x.message);toast(x.message)}
 }
 window.renew=renew;
-$('#btnRenew').onclick=renew;$('#btnRenewBlock').onclick=renew;
+$('#btnRenew').onclick=renew;$('#btnRenewBlock').onclick=renew;$('#btnNoRenewMore').onclick=goDelete;
 $('#btnRefreshBlock').onclick=()=>location.reload();
 $('#btnNoRenew').onclick=goDelete;
 
@@ -788,8 +789,13 @@ async function load(){
     if(!seen&&!isExpired())setTimeout(openTutorial,700);
   }
 }
-if(new URLSearchParams(location.search).get('pagamento')==='retorno')
-  setTimeout(()=>toast('Pagamento recebido? Seu plano atualiza em instantes. 🐾'),600);
+// Retorno do checkout InfinitePay (renovação): confirma no servidor,
+// que valida na InfinitePay antes de somar os 30 dias.
+(async()=>{const q=new URLSearchParams(location.search);if(!q.get('order_nsu'))return;
+try{const d=await api('/api/payments/confirm',{method:'POST',body:JSON.stringify({order_nsu:q.get('order_nsu'),transaction_nsu:q.get('transaction_nsu'),slug:q.get('slug')})});
+toast(d.success?'✅ Pro ativo por mais 30 dias! 🐾':(d.message||'Pagamento ainda não confirmado.'));
+if(d.success)setTimeout(load,800)}catch(_){toast('Se você já pagou, aguarde alguns segundos e toque em Atualizar.')}
+history.replaceState({},'',location.pathname)})();
 load();
 setInterval(load,60000);
 </script></body></html>

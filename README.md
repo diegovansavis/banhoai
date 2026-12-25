@@ -58,11 +58,11 @@ Maringá, PR, mas funciona para qualquer pet shop do Brasil.
 - **Painel do dono do sistema** — acompanhamento das lojas e dos logs, só
   para o administrador.
 
-**Versão atual: 1.1** (25/12/2026) — página inicial nova com ilustração própria,
-painel completo no padrão AgendaFio: resumo do dia, clientes e pets,
-configurações da loja, horários e dias de funcionamento, táxi dog com taxa,
-serviços com preço por porte (P/M/G), tutorial guiado e conta de teste
-preenchida com exemplos.
+**Versão atual: 1.2** (25/12/2026) — botão **Criar conta Pro** na página
+inicial e no aplicativo, Pro por **R$ 29,90 a cada 30 dias** via InfinitePay
+(Checkout Integrado Pix/cartão, liberação só após confirmação, sem
+recorrência automática), tela de plano/vencimento com botão **Não renovar**
+e painel admin com lojas e logs de erro, no padrão do AgendaFio.
 
 ## Como funciona
 
@@ -85,7 +85,7 @@ preenchida com exemplos.
 ## Preço
 
 - **Teste grátis de 7 dias**, sem cartão.
-- Depois, **Pro por R$ 19,90 a cada 30 dias**, no Pix ou cartão via
+- Depois, **Pro por R$ 29,90 a cada 30 dias**, no Pix ou cartão via
   InfinitePay.
 - Sem fidelidade e **sem renovação automática**: cada pagamento libera
   30 dias, somando ao vencimento ativo, e só libera depois da confirmação

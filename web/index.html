@@ -8,7 +8,7 @@
   <a class="lp-brand" href="/" aria-label="BanhoAí — início"><span class="lp-paw" aria-hidden="true">🐾</span>Banho<span>Aí</span></a>
   <nav class="lp-top-actions" aria-label="Acesso">
    <a class="lp-top-link js-login" href="#comecar">Entrar</a>
-   <a class="btn lp-btn lp-btn-small js-reg" href="#comecar">Criar conta</a>
+   <a class="btn lp-btn lp-btn-small js-reg-pro" href="#comecar">⭐ Criar conta Pro</a>
   </nav>
  </header>
 
@@ -20,9 +20,10 @@
    <p class="lp-lead">O tutor agenda pelo seu link, o celular avisa na hora e você acompanha cada pet: aguardando, no banho, na tosa e pronto.</p>
    <div class="lp-ctas">
     <a class="btn lp-btn js-reg" href="#comecar">Começar 7 dias grátis 🐾</a>
-    <a class="btn orange lp-btn" href="/BanhoAi.apk">📱 Baixar o APK Android</a>
+    <a class="btn orange lp-btn js-reg-pro" href="#comecar">⭐ Criar conta Pro — R$ 29,90/30 dias</a>
+    <a class="btn dark lp-btn" href="/BanhoAi.apk">📱 Baixar o APK Android</a>
    </div>
-   <p class="lp-note">Sem cartão para testar · depois R$ 19,90 por 30 dias, sem fidelidade</p>
+   <p class="lp-note">Sem cartão para testar · depois R$ 29,90 por 30 dias, sem fidelidade</p>
    <ul class="lp-checks">
     <li>✓ Link de agendamento do seu pet shop</li>
     <li>✓ Aviso que toca até você aceitar</li>
@@ -67,27 +68,36 @@
  <section class="lp-section lp-start" id="comecar" aria-labelledby="preco">
   <div class="lp-price landing-only">
    <p class="lp-kicker">Preço simples</p>
-   <h2 id="preco">7 dias grátis.<br>Depois, <span>R$ 19,90</span> por 30 dias.</h2>
+   <h2 id="preco">7 dias grátis.<br>Depois, <span>R$ 29,90</span> por 30 dias.</h2>
    <ul class="lp-checks">
     <li>✓ Sem cartão para começar</li>
     <li>✓ Sem fidelidade: pagou, usou 30 dias</li>
     <li>✓ Agenda, táxi dog e WhatsApp pronto inclusos</li>
     <li>✓ Aplicativo Android e painel no navegador</li>
    </ul>
-   <a class="btn orange lp-btn" href="/BanhoAi.apk">📱 Baixar o APK Android</a>
+   <div class="lp-ctas">
+    <a class="btn orange lp-btn js-reg-pro" href="#comecar">⭐ Criar conta Pro — R$ 29,90</a>
+    <a class="btn lp-btn js-reg" href="#comecar">Testar 7 dias grátis</a>
+   </div>
+   <p class="lp-note">Pagamento no Pix ou cartão via InfinitePay. Sem recorrência automática: cada pagamento libera 30 dias.</p>
   </div>
   <div class="card lp-auth" id="authCard">
    <div class="app-only lp-app-brand"><span aria-hidden="true">🐾</span> Banho<span>Aí</span></div>
-   <div class="chips"><button class="chip on" id="tabLogin">Entrar</button><button class="chip" id="tabReg">Criar conta grátis</button></div>
+   <div class="chips"><button class="chip on" id="tabLogin">Entrar</button><button class="chip" id="tabReg">Criar conta</button></div>
    <form id="loginForm"><label>E-mail</label><input id="liEmail" type="email" required autocomplete="email">
    <label>Senha</label><input id="liPass" type="password" required autocomplete="current-password">
    <button class="btn">Entrar no BanhoAí</button></form>
    <form id="regForm" style="display:none">
+    <label>Escolha o plano</label>
+    <div class="chips" style="margin-bottom:14px">
+     <button type="button" class="chip on" id="planFree">🎁 Teste grátis · 7 dias</button>
+     <button type="button" class="chip" id="planPro">⭐ Pro · R$ 29,90/30 dias</button>
+    </div>
     <label>Nome do pet shop</label><input id="rgShop" required placeholder="Ex.: Pet Shop do Bairro">
     <label>Seu nome</label><input id="rgName" required><label>WhatsApp do pet shop</label><input id="rgPhone" required inputmode="tel" placeholder="(44) 99999-9999">
     <label>E-mail</label><input id="rgEmail" type="email" required><label>Senha</label><input id="rgPass" type="password" required minlength="6">
-    <button class="btn teal">Começar 7 dias grátis 🐾</button>
-    <p class="muted">Sem cartão. Depois, Pro por R$ 19,90 a cada 30 dias se quiser continuar.</p></form>
+    <button class="btn teal" id="regSubmit">Começar 7 dias grátis 🐾</button>
+    <p class="muted" id="regNote">Sem cartão. Depois, Pro por R$ 29,90 a cada 30 dias se quiser continuar.</p></form>
   </div>
  </section>
 
@@ -98,11 +108,14 @@
    <details><summary>Preciso de cartão para testar?</summary><p>Não. Você cria a conta e usa 7 dias grátis. Só paga se quiser continuar.</p></details>
    <details><summary>Como o tutor agenda?</summary><p>Pelo link público do seu pet shop: ele escolhe o serviço, o dia e o horário, sem instalar nada.</p></details>
    <details><summary>Funciona no celular?</summary><p>Sim. Baixe o APK Android para receber o aviso em looping, ou use o painel direto no navegador.</p></details>
-   <details><summary>Tem fidelidade?</summary><p>Não. São R$ 19,90 por 30 dias de uso. Não pagou, não renova — sem multa.</p></details>
+   <details><summary>Tem fidelidade?</summary><p>Não. São R$ 29,90 por 30 dias de uso. Não pagou, não renova — sem multa.</p></details>
   </div>
   <div class="lp-final">
    <h2>Pronto para aposentar o caderno?</h2>
-   <a class="btn lp-btn js-reg" href="#comecar">Começar 7 dias grátis 🐾</a>
+   <div class="lp-ctas" style="justify-content:center">
+    <a class="btn lp-btn js-reg" href="#comecar">Começar 7 dias grátis 🐾</a>
+    <a class="btn orange lp-btn js-reg-pro" href="#comecar">⭐ Criar conta Pro — R$ 29,90</a>
+   </div>
   </div>
  </section>
  </main>
@@ -110,11 +123,12 @@
  <footer class="lp-footer landing-only">
   <span class="lp-brand lp-brand-small"><span class="lp-paw" aria-hidden="true">🐾</span>Banho<span>Aí</span></span>
   <p>Agenda de banho e tosa para pet shop: link de agendamento, táxi dog, etapas do dia e WhatsApp pronto.</p>
-  <p class="lp-footer-note">Teste grátis por 7 dias · Pro R$ 19,90 por 30 dias</p>
+  <p class="lp-footer-note">Teste grátis por 7 dias · Pro R$ 29,90 por 30 dias · <a href="/admin.html">Painel admin</a></p>
  </footer>
 </div><div class="toast" id="toast"></div><script src="/common.js"></script><script>
 if(new URLSearchParams(location.search).get('app')==='1'||window.AndroidBridge)document.documentElement.classList.add('in-app');
-document.querySelectorAll('.js-reg').forEach(a=>a.addEventListener('click',()=>tabReg.click()));
+document.querySelectorAll('.js-reg').forEach(a=>a.addEventListener('click',()=>{tabReg.click();setPlan('free')}));
+document.querySelectorAll('.js-reg-pro').forEach(a=>a.addEventListener('click',()=>{tabReg.click();setPlan('pro')}));
 document.querySelectorAll('.js-login').forEach(a=>a.addEventListener('click',()=>tabLogin.click()));
 </script><script>
 const L=$('#loginForm'),R=$('#regForm');
@@ -134,8 +148,27 @@ const b=document.createElement('a');b.className='btn teal';b.href='/dashboard';b
 b.style.marginBottom='14px';$('#authCard').prepend(b)})();
 L.onsubmit=async e=>{e.preventDefault();try{const d=await api('/api/login',{method:'POST',body:JSON.stringify({email:liEmail.value,password:liPass.value})});
 saveSession(d)}catch(x){toast(x.message)}};
-R.onsubmit=async e=>{e.preventDefault();try{await api('/api/auth/register-now',{method:'POST',body:JSON.stringify({plan:'free',shopName:rgShop.value,name:rgName.value,phone:rgPhone.value,email:rgEmail.value,password:rgPass.value})});
+let selectedPlan='free';
+function setPlan(plan){selectedPlan=plan==='pro'?'pro':'free';
+planFree.classList.toggle('on',selectedPlan==='free');planPro.classList.toggle('on',selectedPlan==='pro');
+regSubmit.textContent=selectedPlan==='pro'?'⭐ Criar conta Pro e pagar R$ 29,90':'Começar 7 dias grátis 🐾';
+regSubmit.className='btn '+(selectedPlan==='pro'?'orange':'teal');
+regNote.textContent=selectedPlan==='pro'?'Pix ou cartão via InfinitePay. A conta Pro libera só após a confirmação do pagamento e vale 30 dias, sem recorrência automática.':'Sem cartão. Depois, Pro por R$ 29,90 a cada 30 dias se quiser continuar.'}
+window.setPlan=setPlan;
+planFree.onclick=()=>setPlan('free');planPro.onclick=()=>setPlan('pro');
+if(new URLSearchParams(location.search).get('plano')==='pro'){tabReg.click();setPlan('pro')}
+R.onsubmit=async e=>{e.preventDefault();const btn=regSubmit;btn.disabled=true;
+try{const r=await api('/api/auth/register-now',{method:'POST',body:JSON.stringify({plan:selectedPlan,shopName:rgShop.value,name:rgName.value,phone:rgPhone.value,email:rgEmail.value,password:rgPass.value})});
+if(r.checkoutUrl){toast('Abrindo pagamento InfinitePay…');location.href=r.checkoutUrl;return}
 const d=await api('/api/login',{method:'POST',body:JSON.stringify({email:rgEmail.value,password:rgPass.value})});
-saveSession(d)}catch(x){toast(x.message)}};
+saveSession(d)}catch(x){toast(x.message);btn.disabled=false}};
+// Retorno do checkout InfinitePay (cadastro Pro): confirma no servidor,
+// que valida na InfinitePay antes de liberar.
+(async()=>{const q=new URLSearchParams(location.search);if(!q.get('order_nsu'))return;
+toast('Confirmando seu pagamento…');
+try{const d=await api('/api/payments/confirm',{method:'POST',body:JSON.stringify({order_nsu:q.get('order_nsu'),transaction_nsu:q.get('transaction_nsu'),slug:q.get('slug')})});
+toast(d.success?'✅ Pagamento confirmado! Pro ativo por 30 dias. Faça login.':(d.message||'Pagamento ainda não confirmado.'));
+if(d.success)tabLogin.click()}catch(_){toast('Se você já pagou, aguarde alguns segundos e faça login.')}
+history.replaceState({},'',location.pathname)})();
 if('serviceWorker' in navigator && !navigator.userAgent.includes('BanhoAiAndroid'))navigator.serviceWorker.register('/service-worker.js').catch(()=>{});
 </script></body></html>

@@ -122,7 +122,7 @@ async function ensureShopDefaults(env,user){
 }
 
 const INFINITEPAY_HANDLE = 'diegovansavis';
-const PRO_PRICE_CENTS = 1990;
+const PRO_PRICE_CENTS = 2990;
 const PRO_DAYS = 30;
 async function createProCheckout(env, origin, order) {
   const resp = await fetch('https://api.checkout.infinitepay.io/links', {
@@ -131,7 +131,7 @@ async function createProCheckout(env, origin, order) {
       handle: INFINITEPAY_HANDLE,
       items: [{ description: 'BanhoAí PRO — 30 dias', quantity: 1, price: PRO_PRICE_CENTS }],
       order_nsu: order.id,
-      redirect_url: origin + (order.kind === 'register' ? '/login.html?pagamento=retorno' : '/dashboard.html?pagamento=retorno'),
+      redirect_url: origin + (order.kind === 'register' ? '/?pagamento=retorno' : '/dashboard?pagamento=retorno'),
       webhook_url: origin + '/api/webhooks/infinitepay',
     }),
   });
@@ -173,7 +173,7 @@ async function processInfinitePayPayment(env, payload) {
   const check = await resp.json().catch(() => ({}));
   if (!resp.ok || check.paid !== true) return { ok: false, reason: 'payment_check não confirmou pagamento' };
   const paidAmount = Number(check.paid_amount ?? check.amount ?? PRO_PRICE_CENTS);
-  if (paidAmount < PRO_PRICE_CENTS) { await logError(env, 'servidor', 'infinitepay webhook', 'Valor pago menor que o Pro', ''); return { ok: false, reason: 'valor menor' }; }
+  if (paidAmount < Number(order.amount_cents || PRO_PRICE_CENTS)) { await logError(env, 'servidor', 'infinitepay webhook', 'Valor pago menor que o Pro', ''); return { ok: false, reason: 'valor menor' }; }
   order.status = 'paid'; order.transaction_nsu = transactionNsu; order.paid_at = new Date().toISOString();
   await put(env, 'payment_orders', order);
   if (order.kind === 'upgrade' && order.user_id) {
@@ -184,10 +184,11 @@ async function processInfinitePayPayment(env, payload) {
     if (pending) {
       const barbers = await all(env, 'barbers');
       const existing = barbers.find(b => (b.email || '').toLowerCase() === (pending.email || '').toLowerCase());
-      if (existing) await activatePro(env, existing);
+      if (existing) { await activatePro(env, existing); await ensureShopDefaults(env, existing); }
       else {
         const { billingCycle, ...rest } = pending;
-        await put(env, 'barbers', { ...rest, id: undefined, plan: 'pro', status: 'active', expires_at: new Date(Date.now() + PRO_DAYS * 864e5).toISOString() });
+        const created = await put(env, 'barbers', { ...rest, id: undefined, plan: 'pro', status: 'active', expires_at: new Date(Date.now() + PRO_DAYS * 864e5).toISOString() });
+        await ensureShopDefaults(env, created);
       }
       await del(env, 'pending_registrations', order.pending_id);
     }
@@ -308,7 +309,7 @@ async function buildAssistant(env, barber, origin) {
 
   // Ações prontas (botões no cartão), em ordem de importância.
   const actions = [];
-  if (planAlert) actions.push({ type: 'renew', label: (planAlert.plan === 'pro' ? '💳 Renovar PRO' : '💳 Assinar PRO') + ' — R$ 19,90' });
+  if (planAlert) actions.push({ type: 'renew', label: (planAlert.plan === 'pro' ? '💳 Renovar PRO' : '💳 Assinar PRO') + ' — R$ 29,90' });
   if (pending[0]) actions.push({ type: 'accept', appointmentId: pending[0].id, label: '✅ Aceitar ' + firstName(pending[0].customer_name) + ' (' + pending[0].time + ')' });
   if (waitToday[0] && freeSlots[0]) {
     const w = waitToday[0];
@@ -500,7 +501,7 @@ export default {
     const method = req.method;
     try {
       // ---------- health ----------
-      if (path === '/api/health') return json({ app: 'BanhoAí', status: 'ok', version: '1.1', paymentConfigured: true, paymentProvider: 'infinitepay' });
+      if (path === '/api/health') return json({ app: 'BanhoAí', status: 'ok', version: '1.2', paymentConfigured: true, paymentProvider: 'infinitepay' });
       // ---------- admin login ----------
       if (path === '/api/admin/login' && method === 'POST') {
         if (!env.ADMIN_EMAIL || !env.ADMIN_PASSWORD_HASH) return json({ error: 'Admin não configurado.' }, 503);

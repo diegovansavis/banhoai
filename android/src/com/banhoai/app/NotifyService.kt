@@ -302,16 +302,16 @@ class NotifyService : Service() {
                 daysLeft <= 0 -> {
                     title = if (pro) "⚠️ Seu PRO venceu" else "⚠️ Seu teste grátis acabou"
                     body = (if (pro) "Renove o PRO" else "Assine o PRO") +
-                        " por R$ 19,90 (30 dias, Pix ou cartão) para continuar usando o BanhoAí. Toque para renovar."
+                        " por R$ 29,90 (30 dias, Pix ou cartão) para continuar usando o BanhoAí. Toque para renovar."
                 }
                 daysLeft == 1L -> {
                     title = if (pro) "⚠️ Seu PRO vence amanhã" else "⚠️ Seu teste grátis acaba amanhã"
-                    body = "Renove por mais 30 dias no Pix ou cartão (R$ 19,90) para não ficar sem o BanhoAí. Toque para renovar."
+                    body = "Renove por mais 30 dias no Pix ou cartão (R$ 29,90) para não ficar sem o BanhoAí. Toque para renovar."
                 }
                 else -> {
                     title = if (pro) "⚠️ Seu PRO vence em $daysLeft dias"
                             else "⚠️ Seu teste grátis acaba em $daysLeft dias"
-                    body = "Renove por mais 30 dias no Pix ou cartão (R$ 19,90) para não ficar sem o BanhoAí. Toque para renovar."
+                    body = "Renove por mais 30 dias no Pix ou cartão (R$ 29,90) para não ficar sem o BanhoAí. Toque para renovar."
                 }
             }
             var vc = 0
@@ -346,7 +346,7 @@ class NotifyService : Service() {
                 .addAction(
                     Notification.Action.Builder(
                         null as Icon?,
-                        (if (pro) "Renovar PRO" else "Assinar PRO") + " — R$ 19,90", openApp()
+                        (if (pro) "Renovar PRO" else "Assinar PRO") + " — R$ 29,90", openApp()
                     ).build()
                 )
             if (Build.VERSION.SDK_INT < 26) {
