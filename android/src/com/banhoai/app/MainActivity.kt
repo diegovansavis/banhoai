@@ -48,7 +48,7 @@ class MainActivity : Activity() {
         s.mediaPlaybackRequiresUserGesture = false
         s.setSupportMultipleWindows(true)
         s.javaScriptCanOpenWindowsAutomatically = true
-        s.userAgentString = s.userAgentString + " BanhoAiAndroid/1.0"
+        s.userAgentString = s.userAgentString + " BanhoAiAndroid/1.1"
         CookieManager.getInstance().setAcceptCookie(true)
         web.webChromeClient = object : WebChromeClient() {
             // window.open (ex.: botão WhatsApp wa.me do painel) abre fora do app.

@@ -14,12 +14,23 @@
  <div class="hero" style="padding:20px 22px">
   <div class="logo" style="font-size:34px">Banho<span>Aí</span> 🐾</div>
   <p class="sub" id="shopName" style="margin:4px 0 0">Meu pet shop</p>
+  <p class="sub" id="shopMeta" style="margin:2px 0 0;font-size:14px"></p>
  </div>
  <div id="planWarn"></div>
 
  <!-- HOJE -->
  <section class="tab on" id="tab-hoje">
-  <div class="card robot"><div class="face">🤖</div><div class="grow"><b id="robotTitle">Oi!</b><p class="muted" id="robotText" style="margin:4px 0 0">Carregando seu dia…</p></div></div>
+  <div class="card robot"><div class="face">🤖</div><div class="grow"><b id="robotTitle">Oi!</b>
+   <p class="muted" id="robotText" style="margin:4px 0 0">Carregando seu dia…</p>
+   <button class="btn ghost small" id="btnRobotTip" style="margin-top:10px">💡 Nova dica</button></div></div>
+
+  <div class="stats">
+   <div class="stat"><span class="stat-ico">🐶</span><b id="statPets">0</b><small>pets hoje</small></div>
+   <div class="stat warn-stat" id="statPendingCard"><span class="stat-ico">🔔</span><b id="statPending">0</b><small>pendentes</small></div>
+   <div class="stat"><span class="stat-ico">✅</span><b id="statReady">0</b><small>prontos</small></div>
+   <div class="stat"><span class="stat-ico">💰</span><b id="statRevenue">R$ 0</b><small>receita prevista hoje</small></div>
+  </div>
+
   <div id="pendingBox"></div>
   <h2>🐶 Pets de hoje</h2>
   <div id="todayList"><p class="muted">Carregando…</p></div>
@@ -44,9 +55,10 @@
    <label>Porte</label>
    <div class="chips" id="nfSize"><button type="button" class="chip" data-v="P">Pequeno</button><button type="button" class="chip on" data-v="M">Médio</button><button type="button" class="chip" data-v="G">Grande</button></div>
    <label>Serviço</label><select id="nfService"></select>
+   <p class="muted" id="nfPriceHint" style="margin:0 0 10px"></p>
    <div class="grid"><div><label>Data</label><input id="nfDate" type="date" required></div>
    <div><label>Hora</label><input id="nfTime" type="time" required step="1800"></div></div>
-   <label class="row" style="font-size:16px"><input type="checkbox" id="nfTaxi" style="width:auto;margin:0"> 🚕 Táxi dog (buscar em casa)</label>
+   <label class="row" id="nfTaxiRow" style="font-size:16px"><input type="checkbox" id="nfTaxi" style="width:auto;margin:0"> <span id="nfTaxiLabel">🚕 Táxi dog (buscar em casa)</span></label>
    <div id="nfTaxiBox" style="display:none"><label>Endereço pra buscar</label><input id="nfTaxiAddr" placeholder="Rua, número, bairro"></div>
    <button class="btn teal">Salvar agendamento</button>
   </form>
@@ -57,15 +69,68 @@
  <!-- SERVIÇOS -->
  <section class="tab" id="tab-servicos">
   <h2>✂️ Meus serviços</h2>
+  <p class="muted">Preço por porte: o tutor vê o valor certinho do tamanho do pet.</p>
   <div id="serviceList"><p class="muted">Carregando…</p></div>
   <form class="card" id="svcForm">
    <h3 style="margin-top:0" id="svcFormTitle">Novo serviço</h3>
-   <label>Nome</label><input id="sfName" required placeholder="Ex.: Banho">
-   <div class="grid"><div><label>Preço (R$)</label><input id="sfPrice" required inputmode="decimal" placeholder="50"></div>
-   <div><label>Duração (min)</label><input id="sfDur" required inputmode="numeric" placeholder="60"></div></div>
+   <div class="grid"><div><label>Ícone</label>
+    <select id="sfIcon"><option>🛁</option><option>✂️</option><option>🐾</option><option>🧴</option><option>💅</option><option>🦷</option><option>🎀</option><option>🐶</option><option>✨</option><option>🚕</option></select></div>
+   <div><label>Nome</label><input id="sfName" required placeholder="Ex.: Banho"></div></div>
+   <label>Descrição</label><input id="sfDesc" placeholder="Ex.: Banho completo com secagem e perfume">
+   <div class="price-grid">
+    <div><label>🐶 Pequeno (R$)</label><input id="sfPriceP" required inputmode="decimal" placeholder="40"></div>
+    <div><label>🐕 Médio (R$)</label><input id="sfPriceM" required inputmode="decimal" placeholder="50"></div>
+    <div><label>🦮 Grande (R$)</label><input id="sfPriceG" required inputmode="decimal" placeholder="70"></div>
+   </div>
+   <label>Duração (min)</label><input id="sfDur" required inputmode="numeric" placeholder="60">
    <button class="btn teal" id="sfSave">Salvar serviço</button>
    <button type="button" class="btn ghost" id="sfCancel" style="display:none;margin-top:8px">Cancelar edição</button>
   </form>
+ </section>
+
+ <!-- CLIENTES / PETS -->
+ <section class="tab" id="tab-clientes">
+  <h2>🐾 Clientes e pets</h2>
+  <input id="clientSearch" type="search" placeholder="🔎 Buscar tutor, pet ou telefone…">
+  <div id="clientList"><p class="muted">Carregando…</p></div>
+ </section>
+
+ <!-- CONFIGURAÇÕES -->
+ <section class="tab" id="tab-config">
+  <h2>⚙️ Configurações da loja</h2>
+  <form class="card" id="cfgForm">
+   <h3 style="margin-top:0">🏪 A loja</h3>
+   <label>Nome da loja</label><input id="cfgShop" required placeholder="Ex.: Pet Shop do Thor">
+   <div class="grid"><div><label>Seu nome (dono)</label><input id="cfgName" placeholder="Seu nome"></div>
+   <div><label>WhatsApp da loja</label><input id="cfgPhone" inputmode="tel" placeholder="(44) 99999-9999"></div></div>
+   <label>Endereço</label><input id="cfgAddress" placeholder="Rua, número, bairro">
+   <label>Cidade</label><input id="cfgCity" placeholder="Ex.: Maringá - PR">
+
+   <h3>🕐 Horários</h3>
+   <div class="grid"><div><label>Abertura</label><input id="cfgOpen" type="time" required></div>
+   <div><label>Fechamento</label><input id="cfgClose" type="time" required></div></div>
+   <label>Intervalo entre horários</label>
+   <select id="cfgSlot"><option value="15">15 minutos</option><option value="20">20 minutos</option>
+    <option value="30">30 minutos</option><option value="45">45 minutos</option>
+    <option value="60">1 hora</option><option value="90">1h30</option></select>
+   <label>Dias que a loja abre</label>
+   <div class="chips days" id="cfgDays" style="margin:6px 0 14px"></div>
+
+   <h3>🚕 Táxi dog</h3>
+   <label class="row switch-row"><input type="checkbox" id="cfgTaxi" style="width:auto;margin:0">
+    <span>Buscar e levar o pet em casa</span></label>
+   <div id="cfgTaxiFeeBox"><label>Taxa do táxi dog (R$)</label>
+    <input id="cfgTaxiFee" inputmode="decimal" placeholder="10"></div>
+
+   <button class="btn teal" id="cfgSave">Salvar configurações</button>
+  </form>
+  <div class="card">
+   <b>🔗 Seu link público</b>
+   <p class="muted" id="shareUrl2" style="word-break:break-all"></p>
+   <div class="row"><button class="btn teal small grow" id="btnShare2">Compartilhar</button>
+   <button class="btn ghost small grow" id="btnCopyLink2">Copiar link</button></div>
+   <p class="muted" style="font-size:14px">É esse link que o tutor usa pra agendar sozinho, já com seus horários, preços por porte e táxi dog.</p>
+  </div>
  </section>
 
  <!-- MAIS -->
@@ -82,6 +147,7 @@
    2. Agendou, o celular toca: aceite ou recuse na aba Hoje.<br>
    3. Toque na etapa pra avançar: aguardando → no banho → na tosa → pronto.<br>
    4. Use os botões verdes pra avisar o tutor no WhatsApp.</p>
+   <button class="btn ghost" id="btnTutorial">🎓 Rever tutorial</button>
   </div>
   <button class="btn ghost" id="btnLogout">Sair da conta</button>
   <div class="card">
@@ -95,10 +161,12 @@
  </section>
 </div>
 
-<nav class="nav">
+<nav class="nav nav6">
  <button data-tab="hoje" class="on">🐶<br>Hoje</button>
  <button data-tab="agenda">📅<br>Agenda</button>
  <button data-tab="servicos">✂️<br>Serviços</button>
+ <button data-tab="clientes">🐾<br>Clientes</button>
+ <button data-tab="config">⚙️<br>Config</button>
  <button data-tab="mais">•••<br>Mais</button>
 </nav>
 
@@ -109,6 +177,18 @@
  <button class="btn ghost" id="btnRefreshBlock" style="margin-top:8px">Já paguei — atualizar</button>
  <button class="btn ghost" id="btnNoRenew" style="margin-top:8px">Não renovar (excluir conta)</button>
  <button class="btn ghost" id="btnLogoutBlock" style="margin-top:8px">Sair</button>
+</div></div>
+
+<div class="block" id="tutorialBlock"><div class="sheet tut-sheet">
+ <div class="big" id="tutIcon">🐾</div>
+ <h2 id="tutTitle"></h2>
+ <p class="muted" id="tutText" style="font-size:16px;line-height:1.5"></p>
+ <div class="tut-dots" id="tutDots"></div>
+ <button class="btn teal" id="tutNext">Próximo →</button>
+ <div class="row" style="margin-top:8px">
+  <button class="btn ghost small grow" id="tutBack">← Voltar</button>
+  <button class="btn ghost small grow" id="tutSkip">Pular tutorial</button>
+ </div>
 </div></div>
 
 <div class="toast" id="toast"></div>
@@ -128,24 +208,75 @@ bridgeSession();
 
 const STAGES=['aguardando','no banho','na tosa','pronto'];
 const STAGE_LABEL={aguardando:'⏳ Aguardando','no banho':'🛁 No banho','na tosa':'✂️ Na tosa',pronto:'✅ Pronto'};
-const DEFAULT_SERVICES=[{name:'Banho',price:50,duration:60},{name:'Tosa',price:60,duration:60},{name:'Banho+Tosa',price:90,duration:90},{name:'Hidratação',price:40,duration:30},{name:'Unha',price:20,duration:15}];
-let appts=[],services=[],inactive=[],editingSvc=null,newSize='M';
+const SIZE_LABEL={P:'pequeno',M:'médio',G:'grande'};
+const DAY_LABEL=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+const DEFAULT_SERVICES=[
+ {name:'Banho',icon:'🛁',description:'Banho completo com secagem e perfume',price_p:40,price_m:50,price_g:70,price:50,duration:60},
+ {name:'Tosa',icon:'✂️',description:'Tosa na máquina ou tesoura',price_p:50,price_m:60,price_g:85,price:60,duration:60},
+ {name:'Banho+Tosa',icon:'✨',description:'Banho completo + tosa',price_p:70,price_m:90,price_g:120,price:90,duration:90},
+ {name:'Hidratação',icon:'🧴',description:'Hidratação pra deixar o pelo macio',price_p:30,price_m:40,price_g:55,price:40,duration:30},
+ {name:'Unha',icon:'💅',description:'Corte de unhas',price_p:15,price_m:20,price_g:25,price:20,duration:15}];
+let appts=[],services=[],inactive=[],clients=[],editingSvc=null,newSize='M';
+let cfgDaysSel=[1,2,3,4,5,6],cfgDirty=false,clientsLoaded=false;
 
 const slugify=s=>(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 const todayStr=()=>new Date().toLocaleDateString('en-CA');
-const fmtDate=d=>{if(!d)return'';const x=new Date(d+'T12:00:00');return x.toLocaleDateString('pt-BR',{weekday:'short',day:'2-digit',month:'2-digit'})};
+const fmtDate=d=>{if(!d)return'';const x=new Date(String(d).slice(0,10)+'T12:00:00');return isNaN(x)?String(d):x.toLocaleDateString('pt-BR',{weekday:'short',day:'2-digit',month:'2-digit'})};
 const first=n=>String(n||'').trim().split(' ')[0];
-const shopName=()=>user.barbershop_name||user.name||'Meu pet shop';
+const shopName=()=>user.barbershop_name||user.shopName||user.name||'Meu pet shop';
 const shareUrl=()=>location.origin+'/b/'+slugify(shopName());
 const byWhen=(a,b)=>a.date===b.date?String(a.time).localeCompare(String(b.time)):String(a.date).localeCompare(String(b.date));
+const num=v=>{const n=Number(String(v==null?'':v).replace(',','.'));return isNaN(n)?0:n};
+
+// ---- configurações da loja (aceita snake_case e camelCase) ----
+const pick=(...keys)=>{for(const k of keys)if(user[k]!==undefined&&user[k]!==null&&user[k]!=='')return user[k];return undefined};
+function parseDays(v){
+  if(v===undefined||v===null||v==='')return [1,2,3,4,5,6];
+  let arr=v;
+  if(typeof v==='string'){try{arr=JSON.parse(v)}catch(_){arr=v.split(/[,\s;]+/)}}
+  if(!Array.isArray(arr))arr=[arr];
+  const names={dom:0,seg:1,ter:2,qua:3,qui:4,sex:5,sab:6,'sáb':6};
+  const out=[];
+  for(const x of arr){
+    let n=Number(x);
+    if(isNaN(n))n=names[String(x).trim().toLowerCase().slice(0,3)];
+    if(n>=0&&n<=6&&!out.includes(n))out.push(n);
+  }
+  return out.length?out.sort():(Array.isArray(v)&&!v.length?[]:[1,2,3,4,5,6]);
+}
+const cfg=()=>({
+  opening:pick('opening_time','openingTime')||'08:00',
+  closing:pick('closing_time','closingTime')||'18:00',
+  slot:Number(pick('slot_minutes','slotMinutes'))||30,
+  days:parseDays(pick('work_days','workDays')),
+  taxi:pick('taxi_enabled','taxiEnabled')===undefined?true:!!Number(pick('taxi_enabled','taxiEnabled'))||pick('taxi_enabled','taxiEnabled')===true,
+  taxiFee:num(pick('taxi_fee','taxiFee')),
+  address:pick('address')||'',city:pick('city')||'',
+});
+const daysLabel=ds=>ds.length===7?'todos os dias':ds.map(d=>DAY_LABEL[d]).join(', ');
+
+// ---- preço por porte ----
+function priceFor(s,size){
+  if(!s)return 0;
+  const k='price_'+String(size||'M').toLowerCase();
+  const v=s[k]!==undefined&&s[k]!==null?s[k]:(s['price'+size]!==undefined?s['price'+size]:s.price);
+  return num(v);
+}
+const svcPricesHtml=s=>'<span class="price-tag">🐶 P '+money(priceFor(s,'P'))+'</span>'
+  +'<span class="price-tag">🐕 M '+money(priceFor(s,'M'))+'</span>'
+  +'<span class="price-tag">🦮 G '+money(priceFor(s,'G'))+'</span>';
 
 function daysLeft(){if(!user.expires_at)return null;return Math.ceil((new Date(user.expires_at)-Date.now())/864e5)}
 function isExpired(){return user.expires_at&&new Date(user.expires_at).getTime()<=Date.now()}
 
 function renderPlan(){
   $('#shopName').textContent=shopName();
+  const c=cfg();
+  $('#shopMeta').textContent='🕐 '+c.opening+'–'+c.closing+' · '+daysLabel(c.days)
+    +(c.city?' · 📍 '+c.city:'')+(c.taxi?' · 🚕 táxi dog':'');
   $('#moreShop').textContent=shopName();
   $('#shareUrl').textContent=shareUrl();
+  $('#shareUrl2').textContent=shareUrl();
   const pro=user.plan==='pro',dl=daysLeft();
   $('#planPill').textContent=pro?'⭐ PRO':'🎁 Teste grátis';
   $('#planPill').className='pill'+(isExpired()?' red':(dl!==null&&dl<=5?' orange':''));
@@ -179,8 +310,10 @@ function showTab(t){
   $$('.tab').forEach(s=>s.classList.toggle('on',s.id==='tab-'+t));
   $$('.nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));
   window.scrollTo(0,0);
+  if(t==='clientes'&&!clientsLoaded)loadClients();
 }
 $$('.nav button').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+$('#statPendingCard').onclick=()=>{const el=$('#pendingBox');if(el)el.scrollIntoView({behavior:'smooth'})};
 
 // ---- mensagens WhatsApp ----
 function waMsg(kind,a){
@@ -256,6 +389,39 @@ window.cancelAppt=async id=>{
   catch(x){logErr(x.message);toast(x.message)}
 };
 
+// ---- robozinho ----
+const LOCAL_TIPS=[
+ 'Compartilhe seu link no status do WhatsApp: tutor agenda sozinho, sem te chamar no meio do banho. 🔗',
+ 'Pet pronto? Toque em “Avisar: pet pronto” e o tutor já vem buscar. 🐶',
+ 'Confira os preços por porte na aba Serviços: pet grande dá mais trabalho e vale mais. 🦮',
+ 'Tutor sumido há mais de 30 dias aparece aqui na aba Hoje, prontinho pra chamar de volta. 💬',
+ 'Táxi dog ligado atrai quem não tem tempo de trazer o pet. Confira a taxa na aba Config. 🚕',
+ 'Aceite os pendentes rapidinho: tutor que espera demais desiste e procura outra loja. 🔔',
+ 'Foto do pet cheiroso no WhatsApp do tutor faz ele voltar toda semana. 📸'];
+let tipIdx=Math.floor(Math.random()*LOCAL_TIPS.length),robotBusy=false;
+function localTip(){
+  tipIdx=(tipIdx+1)%LOCAL_TIPS.length;
+  $('#robotText').textContent=LOCAL_TIPS[tipIdx];
+  $('#robotText').dataset.ai='1';$('#robotTitle').dataset.ai='1';
+}
+async function robotTip(fromButton){
+  if(robotBusy)return;robotBusy=true;
+  const btn=$('#btnRobotTip');if(btn)btn.disabled=true;
+  try{
+    const d=await api('/api/barber/ai-assistant');
+    const o=(d&&(d.tip||d.dica||d.assistant))||d||{};
+    const title=o.title||o.titulo||d.title||d.titulo;
+    const text=o.text||o.message||o.mensagem||o.tip||o.dica||d.text||d.message||d.mensagem;
+    if(text){
+      if(title)$('#robotTitle').textContent=title;
+      $('#robotText').textContent=text;
+      $('#robotText').dataset.ai='1';$('#robotTitle').dataset.ai='1';
+    }else if(fromButton)localTip();
+  }catch(x){logErr(x.message);if(fromButton)localTip()}
+  finally{robotBusy=false;if(btn)btn.disabled=false}
+}
+$('#btnRobotTip').onclick=()=>robotTip(true);
+
 // ---- render ----
 function renderAll(){
   const today=todayStr();
@@ -265,19 +431,28 @@ function renderAll(){
   const now=new Date(),nowHM=String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
   const next=todayList.find(a=>a.time>=nowHM&&a.stage!=='pronto')||future.find(a=>a.status==='confirmed');
   const period=now.getHours()<12?'Bom dia':now.getHours()<18?'Boa tarde':'Boa noite';
-  $('#robotTitle').textContent=period+', '+first(user.name)+'! 🐾';
+  if(!$('#robotTitle').dataset.ai)$('#robotTitle').textContent=period+', '+first(user.name)+'! 🐾';
   let txt=todayList.length?(todayList.length+(todayList.length===1?' pet hoje.':' pets hoje.')):'Nenhum pet confirmado pra hoje ainda.';
   if(pending.length)txt+=' '+pending.length+(pending.length===1?' pendente esperando seu aceite.':' pendentes esperando seu aceite.');
   if(next)txt+=' Próximo: '+(next.pet_name||'pet')+' '+(next.date===today?'hoje':fmtDate(next.date))+' às '+next.time+'.';
-  $('#robotText').textContent=txt;
+  if(!$('#robotText').dataset.ai)$('#robotText').textContent=txt;
+
+  // resumo do dia
+  const c=cfg();
+  const ready=todayList.filter(a=>a.stage==='pronto').length;
+  const revenue=todayList.reduce((sum,a)=>sum+num(a.service_price)+(a.taxi?num(a.taxi_fee!==undefined?a.taxi_fee:c.taxiFee):0),0);
+  $('#statPets').textContent=todayList.length;
+  $('#statPending').textContent=pending.length;
+  $('#statReady').textContent=ready;
+  $('#statRevenue').textContent=money(revenue);
 
   $('#pendingBox').innerHTML=pending.length?'<h2>🔔 Pendentes ('+pending.length+')</h2>'+pending.map(a=>apptCard(a)).join(''):'';
   $('#todayList').innerHTML=todayList.length?todayList.map(a=>apptCard(a,{stage:true})).join('')
     :'<div class="card"><p class="muted" style="margin:0">Nada por aqui ainda. Compartilhe seu link na aba Agenda ou crie um agendamento manual. 🐾</p></div>';
 
-  $('#inactiveBox').innerHTML=inactive.length?'<h2>💬 Tutores sumidos</h2>'+inactive.slice(0,5).map((c,ci)=>{
-    const dias=Math.floor((Date.now()-new Date(c.lastVisit+'T12:00:00'))/864e5);
-    return '<div class="appt"><div class="row"><b class="grow">'+esc(c.name)+'</b><span class="pill orange">há '+dias+' dias</span></div>'
+  $('#inactiveBox').innerHTML=inactive.length?'<h2>💬 Tutores sumidos</h2>'+inactive.slice(0,5).map((c2,ci)=>{
+    const dias=Math.floor((Date.now()-new Date(String(c2.lastVisit).slice(0,10)+'T12:00:00'))/864e5);
+    return '<div class="appt"><div class="row"><b class="grow">'+esc(c2.name)+'</b><span class="pill orange">há '+dias+' dias</span></div>'
       +'<button class="btn wa" style="margin-top:8px" onclick="inactiveWa('+ci+')">💬 Chamar pra voltar</button></div>'}).join(''):'';
 
   // agenda agrupada
@@ -288,9 +463,8 @@ function renderAll(){
     $('#agendaList').innerHTML=html;
   }
   renderServices();
-  // select de serviços do novo agendamento
-  const list=services.length?services:DEFAULT_SERVICES;
-  $('#nfService').innerHTML=list.map((s,i)=>'<option value="'+i+'">'+esc(s.name)+' — '+money(s.price)+'</option>').join('');
+  renderClients();
+  renderManualServices();
 }
 window.inactiveWa=ci=>{
   const c=inactive[ci];if(!c)return;
@@ -301,52 +475,205 @@ window.inactiveWa=ci=>{
 // ---- serviços ----
 function renderServices(){
   if(!services.length){
-    $('#serviceList').innerHTML='<div class="card"><b>Comece com os serviços padrão?</b><p class="muted">Você pode mudar preço e duração depois.</p>'
-      +DEFAULT_SERVICES.map((s,i)=>'<div class="row" style="margin:8px 0"><span class="grow"><b>'+esc(s.name)+'</b> · '+money(s.price)+' · '+s.duration+' min</span>'
+    $('#serviceList').innerHTML='<div class="card"><b>Comece com os serviços padrão?</b><p class="muted">Já vêm com preço por porte. Você pode mudar tudo depois.</p>'
+      +DEFAULT_SERVICES.map((s,i)=>'<div class="svc-row"><span class="grow"><b>'+esc(s.icon)+' '+esc(s.name)+'</b><br><small class="muted">'+esc(s.description)+'</small><br>'+svcPricesHtml(s)+' <small class="muted">· '+s.duration+' min</small></span>'
       +'<button class="btn teal small" onclick="addDefaultSvc('+i+')">Adicionar</button></div>').join('')
       +'<button class="btn orange" style="margin-top:10px" onclick="addAllDefaultSvc()">Adicionar todos</button></div>';
     return;
   }
-  $('#serviceList').innerHTML=services.map(s=>'<div class="appt"><div class="row"><b class="grow" style="font-size:17px">'+esc(s.name)+'</b><span class="pill">'+money(s.price)+'</span></div>'
-    +'<div class="muted">'+esc(s.duration||30)+' min</div>'
+  $('#serviceList').innerHTML=services.map(s=>'<div class="appt"><div class="row"><b class="grow" style="font-size:17px">'+esc(s.icon||'🐾')+' '+esc(s.name)+'</b><span class="pill">'+esc(s.duration||30)+' min</span></div>'
+    +(s.description?'<div class="muted" style="margin:4px 0">'+esc(s.description)+'</div>':'')
+    +'<div class="price-tags">'+svcPricesHtml(s)+'</div>'
     +'<div class="row" style="margin-top:8px"><button class="btn ghost small grow" onclick="editSvc(\''+s.id+'\')">Editar</button>'
     +'<button class="btn red small grow" onclick="delSvc(\''+s.id+'\')">Excluir</button></div></div>').join('');
 }
-async function createSvc(s){return api('/api/services',{method:'POST',body:JSON.stringify({barberId:user.id,name:s.name,price:Number(s.price),duration:Number(s.duration)})})}
+function svcBody(s){
+  return {barberId:user.id,name:s.name,icon:s.icon||'🐾',description:s.description||'',
+    price_p:priceFor(s,'P'),price_m:priceFor(s,'M'),price_g:priceFor(s,'G'),
+    priceP:priceFor(s,'P'),priceM:priceFor(s,'M'),priceG:priceFor(s,'G'),
+    price:priceFor(s,'M'),duration:Number(s.duration)||30};
+}
+async function createSvc(s){return api('/api/services',{method:'POST',body:JSON.stringify(svcBody(s))})}
 window.addDefaultSvc=async i=>{try{await createSvc(DEFAULT_SERVICES[i]);toast('Serviço adicionado!');load()}catch(x){logErr(x.message);toast(x.message)}};
 window.addAllDefaultSvc=async()=>{try{for(const s of DEFAULT_SERVICES)await createSvc(s);toast('Serviços adicionados! 🐾');load()}catch(x){logErr(x.message);toast(x.message)}};
 window.editSvc=id=>{
   const s=services.find(x=>String(x.id)===String(id));if(!s)return;
   editingSvc=id;$('#svcFormTitle').textContent='Editar serviço';
-  $('#sfName').value=s.name;$('#sfPrice').value=s.price;$('#sfDur').value=s.duration||30;
-  $('#sfCancel').style.display='';$('#sfName').focus();
+  $('#sfIcon').value=s.icon||'🐾';$('#sfName').value=s.name;$('#sfDesc').value=s.description||'';
+  $('#sfPriceP').value=priceFor(s,'P');$('#sfPriceM').value=priceFor(s,'M');$('#sfPriceG').value=priceFor(s,'G');
+  $('#sfDur').value=s.duration||30;
+  $('#sfCancel').style.display='';$('#svcForm').scrollIntoView({behavior:'smooth'});$('#sfName').focus();
 };
 window.delSvc=async id=>{
   const s=services.find(x=>String(x.id)===String(id));
   if(!confirm('Excluir o serviço '+(s?s.name:'')+'?'))return;
   try{await api('/api/services/'+id,{method:'DELETE'});toast('Excluído.');load()}catch(x){logErr(x.message);toast(x.message)}
 };
-$('#sfCancel').onclick=()=>{editingSvc=null;$('#svcForm').reset();$('#svcFormTitle').textContent='Novo serviço';$('#sfCancel').style.display='none'};
+function resetSvcForm(){editingSvc=null;$('#svcForm').reset();$('#svcFormTitle').textContent='Novo serviço';$('#sfCancel').style.display='none'}
+$('#sfCancel').onclick=resetSvcForm;
 $('#svcForm').onsubmit=async e=>{
   e.preventDefault();
-  const body={name:$('#sfName').value.trim(),price:Number(String($('#sfPrice').value).replace(',','.')),duration:Number($('#sfDur').value)||30};
-  if(!body.name||!(body.price>=0))return toast('Confira nome e preço.');
+  const s={name:$('#sfName').value.trim(),icon:$('#sfIcon').value,description:$('#sfDesc').value.trim(),
+    price_p:num($('#sfPriceP').value),price_m:num($('#sfPriceM').value),price_g:num($('#sfPriceG').value),
+    duration:Number($('#sfDur').value)||30};
+  if(!s.name||s.price_p<0||s.price_m<0||s.price_g<0)return toast('Confira nome e preços.');
   try{
-    if(editingSvc)await api('/api/services/'+editingSvc,{method:'PUT',body:JSON.stringify(body)});
-    else await createSvc(body);
-    editingSvc=null;$('#svcForm').reset();$('#svcFormTitle').textContent='Novo serviço';$('#sfCancel').style.display='none';
-    toast('Serviço salvo! ✂️');load();
+    if(editingSvc)await api('/api/services/'+editingSvc,{method:'PUT',body:JSON.stringify(svcBody(s))});
+    else await createSvc(s);
+    resetSvcForm();toast('Serviço salvo! ✂️');load();
   }catch(x){logErr(x.message);toast(x.message)}
 };
 
+// ---- clientes / pets ----
+function petLabel(p){
+  if(!p)return '';
+  if(typeof p==='string')return p;
+  return (p.name||p.pet_name||'Pet')+(p.breed||p.pet_breed?' · '+(p.breed||p.pet_breed):'')
+    +((p.size||p.pet_size)?' · porte '+(p.size||p.pet_size):'');
+}
+function clientPets(c){
+  let pets=c.pets||c.petNames||[];
+  if(typeof pets==='string'){try{pets=JSON.parse(pets)}catch(_){pets=pets.split(',').map(x=>x.trim()).filter(Boolean)}}
+  if(!Array.isArray(pets))pets=[pets];
+  if(!pets.length&&c.pet_name)pets=[{name:c.pet_name,breed:c.pet_breed,size:c.pet_size}];
+  return pets;
+}
+async function loadClients(){
+  try{
+    const d=await api('/api/barber/clients/'+user.id);
+    clients=Array.isArray(d)?d:(d.clients||d.data||[]);
+    clientsLoaded=true;renderClients();
+  }catch(x){logErr(x.message);$('#clientList').innerHTML='<div class="card"><p class="muted" style="margin:0">Não consegui carregar os clientes agora.</p></div>'}
+}
+function renderClients(){
+  const box=$('#clientList');if(!box)return;
+  if(!clientsLoaded){box.innerHTML='<p class="muted">Carregando…</p>';return}
+  const q=($('#clientSearch').value||'').trim().toLowerCase();
+  const list=clients.filter(c=>{
+    if(!q)return true;
+    const hay=[c.name,c.phone,clientPets(c).map(petLabel).join(' ')].join(' ').toLowerCase();
+    return hay.includes(q);
+  });
+  if(!list.length){
+    box.innerHTML='<div class="card"><p class="muted" style="margin:0">'+(clients.length?'Nenhum cliente com esse nome. 🔎':'Nenhum cliente ainda. Quando o primeiro tutor agendar, ele aparece aqui com os pets. 🐾')+'</p></div>';
+    return;
+  }
+  box.innerHTML=list.map(c=>{
+    const pets=clientPets(c);
+    const idx=clients.indexOf(c);
+    const dias=c.lastVisit?Math.floor((Date.now()-new Date(String(c.lastVisit).slice(0,10)+'T12:00:00'))/864e5):null;
+    return '<div class="appt"><div class="row"><b class="grow" style="font-size:17px">'+esc(c.name||'Tutor')+'</b>'
+      +'<span class="pill">'+esc(c.visitCount||0)+((c.visitCount===1)?' visita':' visitas')+'</span></div>'
+      +(c.phone?'<div class="muted">📱 '+esc(c.phone)+'</div>':'')
+      +(pets.length?'<div class="price-tags">'+pets.map(p=>'<span class="price-tag">🐾 '+esc(petLabel(p))+'</span>').join('')+'</div>':'')
+      +'<div class="muted" style="margin-top:6px">'
+      +(c.lastVisit?'Última visita: '+fmtDate(c.lastVisit)+(dias!==null&&dias>0?' (há '+dias+(dias===1?' dia':' dias')+')':''):'Sem visita registrada')
+      +(c.lastService?' · último: '+esc(c.lastService):'')+'</div>'
+      +(c.phone?'<button class="btn wa" style="margin-top:8px" onclick="clientWa('+idx+')">💬 Chamar pra voltar</button>':'')
+      +'</div>';
+  }).join('');
+}
+$('#clientSearch').addEventListener('input',renderClients);
+window.clientWa=idx=>{
+  const c=clients[idx];if(!c)return;
+  const pets=clientPets(c);
+  const pet=pets.length?first(petLabel(pets[0]).split('·')[0]):'seu pet';
+  const url=wa(c.phone,'Olá '+first(c.name)+'! Aqui é da '+shopName()+' 🐾 Que tal trazer o '+pet+' pra um banho? É só agendar pelo link: '+shareUrl());
+  const w=window.open(url,'_blank');if(!w)location.href=url;
+};
+
+// ---- configurações ----
+function renderCfgDays(){
+  $('#cfgDays').innerHTML=DAY_LABEL.map((d,i)=>'<button type="button" class="chip day-chip'+(cfgDaysSel.includes(i)?' on':'')+'" data-d="'+i+'">'+d+'</button>').join('');
+  $$('#cfgDays .day-chip').forEach(b=>b.onclick=()=>{
+    const d=Number(b.dataset.d);
+    cfgDaysSel=cfgDaysSel.includes(d)?cfgDaysSel.filter(x=>x!==d):[...cfgDaysSel,d].sort();
+    cfgDirty=true;renderCfgDays();
+  });
+}
+function fillSettings(){
+  if(cfgDirty)return;
+  const c=cfg();
+  $('#cfgShop').value=shopName()==='Meu pet shop'?'':shopName();
+  $('#cfgName').value=user.name||'';
+  $('#cfgPhone').value=user.phone||'';
+  $('#cfgAddress').value=c.address;
+  $('#cfgCity').value=c.city;
+  $('#cfgOpen').value=String(c.opening).slice(0,5);
+  $('#cfgClose').value=String(c.closing).slice(0,5);
+  const slot=$('#cfgSlot');
+  if(![...slot.options].some(o=>Number(o.value)===c.slot)){
+    const o=document.createElement('option');o.value=c.slot;o.textContent=c.slot+' minutos';slot.appendChild(o);
+  }
+  slot.value=String(c.slot);
+  cfgDaysSel=c.days;renderCfgDays();
+  $('#cfgTaxi').checked=c.taxi;
+  $('#cfgTaxiFee').value=c.taxiFee||'';
+  $('#cfgTaxiFeeBox').style.display=c.taxi?'':'none';
+}
+$('#cfgForm').addEventListener('input',()=>{cfgDirty=true});
+$('#cfgTaxi').onchange=e=>{$('#cfgTaxiFeeBox').style.display=e.target.checked?'':'none'};
+$('#cfgForm').onsubmit=async e=>{
+  e.preventDefault();
+  if(!cfgDaysSel.length)return toast('Escolha pelo menos um dia de funcionamento.');
+  if($('#cfgClose').value<=$('#cfgOpen').value)return toast('O fechamento precisa ser depois da abertura.');
+  const body={
+    shopName:$('#cfgShop').value.trim(),
+    name:$('#cfgName').value.trim(),
+    phone:$('#cfgPhone').value.trim(),
+    address:$('#cfgAddress').value.trim(),
+    city:$('#cfgCity').value.trim(),
+    openingTime:$('#cfgOpen').value,
+    closingTime:$('#cfgClose').value,
+    slotMinutes:Number($('#cfgSlot').value)||30,
+    workDays:[...cfgDaysSel].sort(),
+    taxiEnabled:$('#cfgTaxi').checked,
+    taxiFee:num($('#cfgTaxiFee').value),
+  };
+  if(!body.shopName)return toast('Informe o nome da loja.');
+  const btn=$('#cfgSave');btn.disabled=true;btn.textContent='Salvando…';
+  try{
+    const d=await api('/api/barber/settings',{method:'PATCH',body:JSON.stringify(body)});
+    user={...user,barbershop_name:body.shopName,name:body.name||user.name,phone:body.phone,
+      address:body.address,city:body.city,opening_time:body.openingTime,closing_time:body.closingTime,
+      slot_minutes:body.slotMinutes,work_days:body.workDays,taxi_enabled:body.taxiEnabled?1:0,taxi_fee:body.taxiFee};
+    if(d&&(d.user||d.barber||d.shop))user={...user,...(d.user||d.barber||d.shop)};
+    else if(d&&d.id)user={...user,...d};
+    localStorage.setItem('banhoai_user',JSON.stringify(user));
+    cfgDirty=false;fillSettings();renderPlan();renderAll();
+    toast('Configurações salvas! ⚙️🐾');
+  }catch(x){logErr(x.message);toast(x.message)}
+  finally{btn.disabled=false;btn.textContent='Salvar configurações'}
+};
+
 // ---- novo agendamento manual ----
+function renderManualServices(){
+  const list=services.length?services:DEFAULT_SERVICES;
+  const sel=$('#nfService');const keep=sel.value;
+  sel.innerHTML=list.map((s,i)=>'<option value="'+i+'">'+esc(s.icon||'🐾')+' '+esc(s.name)+' — '+money(priceFor(s,newSize))+' (porte '+newSize+')</option>').join('');
+  if(keep!==''&&list[Number(keep)])sel.value=keep;
+  const c=cfg();
+  $('#nfTaxiRow').style.display=c.taxi?'':'none';
+  if(!c.taxi){$('#nfTaxi').checked=false;$('#nfTaxiBox').style.display='none'}
+  $('#nfTaxiLabel').textContent='🚕 Táxi dog (buscar em casa)'+(c.taxiFee?' — '+money(c.taxiFee):'');
+  updateManualHint();
+}
+function updateManualHint(){
+  const list=services.length?services:DEFAULT_SERVICES;
+  const svc=list[Number($('#nfService').value)]||list[0];
+  if(!svc){$('#nfPriceHint').textContent='';return}
+  const c=cfg();const taxi=$('#nfTaxi').checked;
+  $('#nfPriceHint').textContent='💰 '+svc.name+' porte '+SIZE_LABEL[newSize]+': '+money(priceFor(svc,newSize))
+    +(taxi&&c.taxiFee?' + táxi '+money(c.taxiFee)+' = '+money(priceFor(svc,newSize)+c.taxiFee):'');
+}
+$('#nfService').onchange=updateManualHint;
 $('#btnNew').onclick=()=>{
   const f=$('#newForm');const open=f.style.display==='none';
   f.style.display=open?'':'none';
-  if(open){$('#nfDate').value=todayStr();$('#nfTutor').focus()}
+  if(open){$('#nfDate').value=todayStr();$('#nfTime').step=String(cfg().slot*60);$('#nfTutor').focus()}
 };
-$$('#nfSize .chip').forEach(c=>c.onclick=()=>{newSize=c.dataset.v;$$('#nfSize .chip').forEach(x=>x.classList.toggle('on',x===c))});
-$('#nfTaxi').onchange=e=>{$('#nfTaxiBox').style.display=e.target.checked?'':'none'};
+$$('#nfSize .chip').forEach(c=>c.onclick=()=>{newSize=c.dataset.v;$$('#nfSize .chip').forEach(x=>x.classList.toggle('on',x===c));renderManualServices()});
+$('#nfTaxi').onchange=e=>{$('#nfTaxiBox').style.display=e.target.checked?'':'none';updateManualHint()};
 $('#newForm').onsubmit=async e=>{
   e.preventDefault();
   const list=services.length?services:DEFAULT_SERVICES;
@@ -357,23 +684,53 @@ $('#newForm').onsubmit=async e=>{
     await api('/api/appointments',{method:'POST',body:JSON.stringify({
       barberId:user.id,customerName:$('#nfTutor').value.trim(),customerPhone:$('#nfPhone').value.trim(),
       petName:$('#nfPet').value.trim(),petBreed:$('#nfBreed').value.trim(),petSize:newSize,
-      serviceId:svc.id||null,serviceName:svc.name,servicePrice:Number(svc.price)||0,
+      serviceId:svc.id||null,serviceName:svc.name,servicePrice:priceFor(svc,newSize),
       date:$('#nfDate').value,time:$('#nfTime').value,taxi,taxiAddress:taxi?$('#nfTaxiAddr').value.trim():'',
+      taxiFee:taxi?cfg().taxiFee:0,
       status:'confirmed',stage:'aguardando'})});
     toast('Agendamento salvo! 🐶');$('#newForm').reset();$('#newForm').style.display='none';$('#nfTaxiBox').style.display='none';load();
   }catch(x){logErr(x.message);toast(x.message)}
 };
 
 // ---- compartilhar ----
-$('#btnCopyLink').onclick=async()=>{
+async function copyLink(){
   try{await navigator.clipboard.writeText(shareUrl());toast('Link copiado! Cole no WhatsApp 🐾')}
   catch(_){prompt('Copie seu link:',shareUrl())}
-};
-$('#btnShare').onclick=async()=>{
+}
+async function shareLink(){
   const text='🐾 Agende o banho do seu pet na '+shopName()+' pelo link: '+shareUrl();
   if(navigator.share){try{await navigator.share({title:shopName(),text,url:shareUrl()});return}catch(_){}}
   const w=window.open('https://wa.me/?text='+encodeURIComponent(text),'_blank');if(!w)location.href='https://wa.me/?text='+encodeURIComponent(text);
-};
+}
+$('#btnCopyLink').onclick=copyLink;$('#btnCopyLink2').onclick=copyLink;
+$('#btnShare').onclick=shareLink;$('#btnShare2').onclick=shareLink;
+
+// ---- tutorial guiado ----
+const TUTORIAL=[
+ {icon:'🐾',title:'Bem-vindo ao BanhoAí!',text:'Seu pet shop organizado no celular: agenda, clientes, preços por porte e táxi dog. Vou te mostrar rapidinho.'},
+ {icon:'🔗',title:'Seu link de agendamento',text:'Na aba Agenda fica seu link público. Compartilhe no WhatsApp e o tutor agenda sozinho, no horário que você configurou.'},
+ {icon:'🔔',title:'Aceite ou recuse',text:'Quando alguém agendar, o pedido aparece em Pendentes na aba Hoje. Aceite e o WhatsApp do tutor abre com a confirmação pronta.'},
+ {icon:'🛁',title:'Acompanhe as etapas',text:'Toque pra avançar: aguardando → no banho → na tosa → pronto. No fim, avise o tutor com um toque no botão verde.'},
+ {icon:'✂️',title:'Serviços por porte',text:'Na aba Serviços você coloca ícone, descrição e preço pra pet pequeno, médio e grande. O tutor já vê o valor certo.'},
+ {icon:'⚙️',title:'Do seu jeito',text:'Na aba Config você ajusta horários, dias que abre, intervalo e o táxi dog com a taxa. Na aba Clientes ficam tutores e pets pra chamar de volta.'},
+];
+let tutStep=0;
+function renderTutorial(){
+  const s=TUTORIAL[tutStep];
+  $('#tutIcon').textContent=s.icon;$('#tutTitle').textContent=s.title;$('#tutText').textContent=s.text;
+  $('#tutDots').innerHTML=TUTORIAL.map((_,i)=>'<span class="'+(i===tutStep?'on':'')+'"></span>').join('');
+  $('#tutNext').textContent=tutStep===TUTORIAL.length-1?'Começar! 🐾':'Próximo →';
+  $('#tutBack').style.visibility=tutStep?'visible':'hidden';
+}
+function openTutorial(){tutStep=0;renderTutorial();$('#tutorialBlock').style.display='flex'}
+function closeTutorial(){
+  $('#tutorialBlock').style.display='none';
+  try{localStorage.setItem('banhoai_tutorial_seen','1')}catch(_){}
+}
+$('#tutNext').onclick=()=>{if(tutStep<TUTORIAL.length-1){tutStep++;renderTutorial()}else closeTutorial()};
+$('#tutBack').onclick=()=>{if(tutStep>0){tutStep--;renderTutorial()}};
+$('#tutSkip').onclick=closeTutorial;
+$('#btnTutorial').onclick=openTutorial;
 
 // ---- sair / excluir / log ----
 function logout(){
@@ -400,11 +757,12 @@ $('#btnCopyErr').onclick=async()=>{
 };
 
 // ---- carregar ----
+let firstLoad=true;
 async function load(){
-  renderPlan();renderErrLog();
+  renderPlan();renderErrLog();fillSettings();
   try{
     const fresh=await api('/api/barber/'+user.id);
-    if(fresh&&fresh.id){user={...user,...fresh};localStorage.setItem('banhoai_user',JSON.stringify(user));bridgeSession();renderPlan()}
+    if(fresh&&fresh.id){user={...user,...fresh};localStorage.setItem('banhoai_user',JSON.stringify(user));bridgeSession();renderPlan();fillSettings()}
   }catch(x){logErr(x.message)}
   try{
     const [stats,svcs,ina]=await Promise.all([
@@ -417,6 +775,18 @@ async function load(){
     inactive=Array.isArray(ina)?ina:[];
     renderAll();
   }catch(x){logErr(x.message);toast(x.message)}
+  if(firstLoad){
+    firstLoad=false;
+    loadClients();
+    robotTip(false).then(()=>{
+      const t=$('#robotText').textContent;
+      if(t&&!/Carregando|pets? hoje|Nenhum pet|pendente/.test(t)){
+        $('#robotText').dataset.ai='1';$('#robotTitle').dataset.ai='1';
+      }
+    });
+    let seen=false;try{seen=!!localStorage.getItem('banhoai_tutorial_seen')}catch(_){}
+    if(!seen&&!isExpired())setTimeout(openTutorial,700);
+  }
 }
 if(new URLSearchParams(location.search).get('pagamento')==='retorno')
   setTimeout(()=>toast('Pagamento recebido? Seu plano atualiza em instantes. 🐾'),600);

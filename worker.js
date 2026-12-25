@@ -87,6 +87,40 @@ async function logError(env, source, where, message, context) {
 function planInfo(b) { return b ? { plan: b.plan || 'free', expires_at: b.expires_at || null, status: b.status || null } : null; }
 function slugify(s) { return (s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); }
 
+
+const DEFAULT_SERVICES=[
+ {name:'Banho',icon:'🛁',description:'Banho completo com secagem e perfume',price:50,price_p:40,price_m:50,price_g:70,duration:60},
+ {name:'Tosa',icon:'✂️',description:'Tosa na máquina ou na tesoura',price:60,price_p:50,price_m:60,price_g:85,duration:60},
+ {name:'Banho + Tosa',icon:'🐶',description:'Banho completo + tosa',price:90,price_p:75,price_m:90,price_g:120,duration:90},
+ {name:'Hidratação',icon:'💧',description:'Hidratação da pelagem',price:40,price_p:35,price_m:40,price_g:55,duration:30},
+ {name:'Corte de unha',icon:'🐾',description:'Corte e lixamento das unhas',price:20,price_p:20,price_m:20,price_g:25,duration:15},
+];
+async function ensureShopDefaults(env,user){
+ if(!user)return user; let changed=false;
+ const defs={opening_time:'08:00',closing_time:'18:00',slot_minutes:30,work_days:[1,2,3,4,5,6],taxi_enabled:true,taxi_fee:0,address:user.address||'',city:user.city||''};
+ for(const [k,v] of Object.entries(defs)) if(user[k]===undefined||user[k]===null||user[k]===''){user[k]=v;changed=true}
+ if(changed)await put(env,'barbers',user);
+ const svcs=(await all(env,'services')).filter(s=>String(s.barber_id)===String(user.id));
+ if(!svcs.length) for(const s of DEFAULT_SERVICES) await put(env,'services',{barber_id:user.id,...s});
+ else for(const s of svcs){let c=false;for(const k of ['icon','description','price_p','price_m','price_g'])if(s[k]===undefined||s[k]===''){s[k]=k.startsWith('price_')?(s.price||0):(k==='icon'?'🐾':'');c=true}if(c)await put(env,'services',s)}
+ if((user.email||'').toLowerCase()==='teste@teste.com'&&!user.demo_services_v11){
+   const have=new Set(svcs.map(x=>(x.name||'').toLowerCase()));
+   for(const s of DEFAULT_SERVICES) if(!have.has(s.name.toLowerCase())) await put(env,'services',{barber_id:user.id,...s});
+   user.demo_services_v11=true;await put(env,'barbers',user);
+ }
+ if((user.email||'').toLowerCase()==='teste@teste.com'&&!user.demo_seeded_v11){
+   const today=new Date().toLocaleDateString('en-CA',{timeZone:'America/Sao_Paulo'});
+   const tom=new Date(Date.now()+864e5).toLocaleDateString('en-CA',{timeZone:'America/Sao_Paulo'});
+   const demos=[
+    {customer_name:'Maria Silva (exemplo)',customer_phone:'44999990001',pet_name:'Thor',pet_breed:'Shih-tzu',pet_size:'P',service_name:'Banho + Tosa',service_price:75,date:today,time:'09:00',status:'confirmed',stage:'no banho',taxi:true,taxi_address:'Rua Exemplo, 123 - Centro',notes:'Exemplo para conhecer o aplicativo'},
+    {customer_name:'João Santos (exemplo)',customer_phone:'44999990002',pet_name:'Mel',pet_breed:'Golden Retriever',pet_size:'G',service_name:'Banho',service_price:70,date:today,time:'11:00',status:'pending',stage:'aguardando',taxi:false,taxi_address:'',notes:'Exemplo para conhecer o aplicativo'},
+    {customer_name:'Ana Costa (exemplo)',customer_phone:'44999990003',pet_name:'Luna',pet_breed:'Poodle',pet_size:'M',service_name:'Tosa',service_price:60,date:tom,time:'10:00',status:'confirmed',stage:'aguardando',taxi:true,taxi_address:'Av. Exemplo, 456 - Jardim',notes:'Exemplo para conhecer o aplicativo'}];
+   for(const a of demos)await put(env,'appointments',{barber_id:user.id,...a});
+   user.demo_seeded_v11=true;await put(env,'barbers',user);
+ }
+ return user;
+}
+
 const INFINITEPAY_HANDLE = 'diegovansavis';
 const PRO_PRICE_CENTS = 1990;
 const PRO_DAYS = 30;
@@ -466,7 +500,7 @@ export default {
     const method = req.method;
     try {
       // ---------- health ----------
-      if (path === '/api/health') return json({ app: 'BanhoAí', status: 'ok', version: '1.0', paymentConfigured: true, paymentProvider: 'infinitepay' });
+      if (path === '/api/health') return json({ app: 'BanhoAí', status: 'ok', version: '1.1', paymentConfigured: true, paymentProvider: 'infinitepay' });
       // ---------- admin login ----------
       if (path === '/api/admin/login' && method === 'POST') {
         if (!env.ADMIN_EMAIL || !env.ADMIN_PASSWORD_HASH) return json({ error: 'Admin não configurado.' }, 503);
@@ -500,7 +534,7 @@ export default {
           cpf, phone, cep, address, address_number: addressNumber, complement: complement || null, city, state,
         };
         if (plan === 'free') {
-          await put(env, 'barbers', { ...base, plan: 'free', status: 'active', expires_at: new Date(Date.now() + 7 * 864e5).toISOString() });
+          const created=await put(env, 'barbers', { ...base, plan: 'free', status: 'active', expires_at: new Date(Date.now() + 7 * 864e5).toISOString() }); await ensureShopDefaults(env,created);
           return json({ success: true, message: 'Conta grátis criada com sucesso!' });
         }
         for (const old of await all(env, 'pending_registrations'))
@@ -516,7 +550,7 @@ export default {
         const barbers = await all(env, 'barbers');
         const user = barbers.find(b => (b.email || '').toLowerCase() === (body.email || '').toLowerCase());
         if (!user || !(await checkPassword(body.password || '', user.password))) return json({ error: 'Credenciais inválidas.' }, 401);
-        if (user.status !== 'active') return json({ error: 'Conta não ativada. Realize o pagamento.' }, 403);
+        if (user.status !== 'active') return json({ error: 'Conta não ativada. Realize o pagamento.' }, 403); await ensureShopDefaults(env,user);
         return json({ message: 'Login realizado com sucesso!', user: ownBarber(user), token: await makeToken(env, { role: 'barber', id: user.id }) });
       }
       // ---------- upgrade / renovação Pro (InfinitePay) ----------
@@ -616,9 +650,9 @@ export default {
         const barbers = (await all(env, 'barbers')).filter(b => b.status === 'active');
         const shop = barbers.find(b => slugify(b.barbershop_name) === slug || (b.barbershop_name || '').toLowerCase().replace(/\s+/g, '-') === slug);
         if (!shop) return json({ error: 'Pet shop não encontrada.' }, 404);
-        const staff = (await all(env, 'staff')).filter(s => s.barbershop_id === shop.id && (s.status === 'active' || !s.status));
+        await ensureShopDefaults(env,shop); const staff = (await all(env, 'staff')).filter(s => s.barbershop_id === shop.id && (s.status === 'active' || !s.status));
         const services = (await all(env, 'services')).filter(s => s.barber_id === shop.id).sort((a, b) => (a.name || '').localeCompare(b.name || ''));
-        return json({ shop: { id: shop.id, name: shop.name, barbershop_name: shop.barbershop_name, plan: shop.plan, logo_url: shop.logo_url || null, primary_color: shop.primary_color || null, phone: shop.phone, owner_id: shop.id }, staff, services });
+        return json({ shop: { id: shop.id, name: shop.name, barbershop_name: shop.barbershop_name, plan: shop.plan, logo_url: shop.logo_url || null, primary_color: shop.primary_color || null, phone: shop.phone, owner_id: shop.id, opening_time:shop.opening_time,closing_time:shop.closing_time,slot_minutes:shop.slot_minutes,work_days:shop.work_days,taxi_enabled:shop.taxi_enabled,taxi_fee:shop.taxi_fee,address:shop.address,city:shop.city }, staff, services });
       }
       // ---------- agendamentos ----------
       if (path === '/api/appointments' && method === 'POST') {
@@ -632,7 +666,7 @@ export default {
           barber_id: body.barberId, customer_name: body.customerName, customer_phone: body.customerPhone,
           service_id: body.serviceId || null, service_name: body.serviceName, service_price: body.servicePrice || 0,
           date: body.date, time: body.time, staff_id: body.staffId || null, staff_name: body.staffName || null,
-          status: body.status || 'pending', stage: body.stage || 'aguardando', pet_name: body.petName || '', pet_breed: body.petBreed || '', pet_size: body.petSize || 'M', taxi: !!body.taxi, taxi_address: body.taxiAddress || '', notes: body.notes || '',
+          status: body.status || 'pending', stage: body.stage || 'aguardando', pet_name: body.petName || '', pet_breed: body.petBreed || '', pet_size: body.petSize || 'M', taxi: !!body.taxi, taxi_fee: body.taxi ? (Number(body.taxiFee)||0) : 0, taxi_address: body.taxiAddress || '', notes: body.notes || '',
         });
         return json({ success: true, data: [a] });
       }
@@ -682,11 +716,12 @@ export default {
         return json({ success: true });
       }
       if (path === '/api/barber/settings' && method === 'PATCH') {
-        const u = await getOne(env, 'barbers', body.userId);
-        if (!u) return json({ error: 'userId obrigatório' }, 400);
-        if (body.primaryColor) u.primary_color = body.primaryColor;
-        if (body.logoUrl) u.logo_url = body.logoUrl;
-        await put(env, 'barbers', u); return json({ success: true });
+        const tok=await readToken(env,req); if(!tok||tok.role!=='barber')return json({error:'Login necessário.'},401);
+        const u = await getOne(env, 'barbers', tok.id);
+        if (!u) return json({ error: 'Pet shop não encontrado.' }, 404);
+        const map={primaryColor:'primary_color',logoUrl:'logo_url',shopName:'barbershop_name',name:'name',phone:'phone',address:'address',city:'city',openingTime:'opening_time',closingTime:'closing_time',slotMinutes:'slot_minutes',workDays:'work_days',taxiEnabled:'taxi_enabled',taxiFee:'taxi_fee'};
+        for(const [k,field] of Object.entries(map)) if(body[k]!==undefined)u[field]=body[k];
+        await put(env, 'barbers', u); return json({ success: true, user: ownBarber(u) });
       }
       if (path === '/api/barber/profile' && method === 'PATCH') {
         const u = await getOne(env, 'barbers', body.userId);
@@ -732,8 +767,9 @@ export default {
         const appts = (await all(env, 'appointments')).filter(a => a.barber_id === seg[3]).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
         const map = new Map();
         for (const a of appts) {
-          if (!map.has(a.customer_phone)) map.set(a.customer_phone, { name: a.customer_name, phone: a.customer_phone, lastVisit: a.date, visitCount: 1 });
-          else map.get(a.customer_phone).visitCount++;
+          const pet=a.pet_name?{name:a.pet_name,breed:a.pet_breed||'',size:a.pet_size||'M'}:null;
+          if (!map.has(a.customer_phone)) map.set(a.customer_phone, { name: a.customer_name, phone: a.customer_phone, lastVisit: a.date, visitCount: 1, pets:pet?[pet]:[], lastService:a.service_name||'' });
+          else {const c=map.get(a.customer_phone);c.visitCount++;if(pet&&!c.pets.some(x=>x.name===pet.name))c.pets.push(pet)}
         }
         return json([...map.values()]);
       }
@@ -741,7 +777,7 @@ export default {
         const u = await getOne(env, 'barbers', seg[2]);
         if (!u) return json({ error: 'Pet shop não encontrado.' }, 404);
         if (!u.expires_at) { u.expires_at = new Date(Date.now() + (u.plan === 'pro' ? 30 : 7) * 864e5).toISOString(); await put(env, 'barbers', u); }
-        const tok = await readToken(env, req);
+        await ensureShopDefaults(env,u); const tok = await readToken(env, req);
         const isOwner = tok && ((tok.role === 'barber' && String(tok.id) === String(u.id)) || tok.role === 'admin');
         return json(isOwner ? ownBarber(u) : publicBarber(u));
       }
@@ -751,9 +787,9 @@ export default {
       if (seg[1] === 'staff-pauses' && method === 'DELETE') { await del(env, 'staff_pauses', seg[2]); return json({ success: true }); }
       // ---------- serviços ----------
       if (seg[1] === 'services' && method === 'GET') return json((await all(env, 'services')).filter(s => s.barber_id === seg[2]).sort((a, b) => (a.name || '').localeCompare(b.name || '')));
-      if (path === '/api/services' && method === 'POST') return json(await put(env, 'services', { barber_id: body.barberId, name: body.name, price: body.price, duration: body.duration }));
+      if (path === '/api/services' && method === 'POST') return json(await put(env, 'services', { barber_id: body.barberId, name: body.name, icon:body.icon||'🐾', description:body.description||'', price: body.price, price_p:body.price_p??body.price, price_m:body.price_m??body.price, price_g:body.price_g??body.price, duration: body.duration }));
       if (seg[1] === 'services' && method === 'DELETE') { await del(env, 'services', seg[2]); return json({ success: true }); }
-      if (seg[1] === 'services' && method === 'PUT') { const s = await getOne(env, 'services', seg[2]); if (s) { s.name = body.name; s.price = body.price; s.duration = body.duration; await put(env, 'services', s); } return json({ success: true }); }
+      if (seg[1] === 'services' && method === 'PUT') { const s = await getOne(env, 'services', seg[2]); if (s) { Object.assign(s,{name:body.name,icon:body.icon||s.icon||'🐾',description:body.description||'',price:body.price,price_p:body.price_p??body.price,price_m:body.price_m??body.price,price_g:body.price_g??body.price,duration:body.duration}); await put(env, 'services', s); } return json({ success: true }); }
       // ---------- equipe ----------
       if (seg[1] === 'staff' && method === 'GET') return json((await all(env, 'staff')).filter(s => s.barbershop_id === seg[2]).sort((a, b) => (a.name || '').localeCompare(b.name || '')));
       if (path === '/api/staff' && method === 'POST') return json(await put(env, 'staff', { barbershop_id: body.barbershopId, name: body.name, commission_percentage: body.commission || 50, status: 'active' }));
@@ -784,7 +820,7 @@ export default {
           plan: isPro ? 'pro' : 'free', status: 'active',
           expires_at: new Date(Date.now() + (isPro ? 30 : 7) * 864e5).toISOString(),
         });
-        return json({ success: true, barber: publicBarber(created) });
+        await ensureShopDefaults(env,created); return json({ success: true, barber: publicBarber(created) });
       }
       if (path === '/api/admin/logs' && method === 'GET') return json((await all(env, 'error_logs')).reverse().slice(0, 500));
       if (path === '/api/admin/logs' && method === 'DELETE') {

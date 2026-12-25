@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 620" role="img" aria-labelledby="t d">
+<title id="t">Cachorro tomando banho com bolhas</title>
+<desc id="d">Ilustração original do BanhoAí: cachorro sorrindo numa banheira, com espuma, bolhas e patinhas.</desc>
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#dff7f2"/><stop offset=".55" stop-color="#e3f0ff"/><stop offset="1" stop-color="#fff0d6"/></linearGradient>
+<linearGradient id="tub" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#12a5a3"/><stop offset="1" stop-color="#0b7f8c"/></linearGradient>
+<linearGradient id="fur" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb25e"/><stop offset="1" stop-color="#f28c3c"/></linearGradient>
+</defs>
+<rect width="800" height="620" rx="48" fill="url(#bg)"/>
+<circle cx="118" cy="104" r="74" fill="#ffd166" opacity=".55"/>
+<circle cx="712" cy="92" r="52" fill="#7ed6cf" opacity=".55"/>
+<circle cx="700" cy="500" r="92" fill="#ffd9a8" opacity=".65"/>
+<path d="M0 520 Q200 470 400 515 T800 505 V620 H0Z" fill="#bfe9e4" opacity=".8"/>
+<!-- patinhas decorativas -->
+<g fill="#0e9594" opacity=".22">
+<ellipse cx="96" cy="452" rx="22" ry="17"/><ellipse cx="66" cy="424" rx="11" ry="14"/><ellipse cx="92" cy="412" rx="11" ry="14"/><ellipse cx="118" cy="424" rx="11" ry="14"/>
+<ellipse cx="690" cy="300" rx="19" ry="15" transform="rotate(18 690 300)"/><ellipse cx="664" cy="276" rx="9" ry="12"/><ellipse cx="688" cy="266" rx="9" ry="12"/><ellipse cx="710" cy="278" rx="9" ry="12"/>
+</g>
+<!-- chuveirinho -->
+<path d="M590 78 q86 6 82 82" fill="none" stroke="#1479ff" stroke-width="18" stroke-linecap="round"/>
+<path d="M632 158 h82 l14 34 H618Z" fill="#1479ff"/>
+<g stroke="#54b6ff" stroke-width="7" stroke-linecap="round" opacity=".85">
+<path d="M636 214 l-10 30"/><path d="M672 216 v34"/><path d="M708 214 l10 30"/>
+</g>
+<!-- orelhas -->
+<ellipse cx="286" cy="252" rx="58" ry="104" fill="#c96a2b" transform="rotate(16 286 252)"/>
+<ellipse cx="516" cy="252" rx="58" ry="104" fill="#c96a2b" transform="rotate(-16 516 252)"/>
+<!-- cabeça -->
+<ellipse cx="401" cy="278" rx="142" ry="128" fill="url(#fur)"/>
+<ellipse cx="401" cy="330" rx="82" ry="62" fill="#fff3e2"/>
+<!-- espuma na cabeça -->
+<g fill="#ffffff">
+<circle cx="318" cy="176" r="42"/><circle cx="372" cy="148" r="52"/><circle cx="434" cy="150" r="48"/><circle cx="484" cy="182" r="38"/><circle cx="401" cy="178" r="46"/>
+</g>
+<g fill="#dff4ff"><circle cx="356" cy="140" r="10"/><circle cx="452" cy="138" r="8"/><circle cx="492" cy="176" r="7"/></g>
+<!-- olhos, focinho, língua -->
+<circle cx="344" cy="272" r="15" fill="#17323f"/><circle cx="458" cy="272" r="15" fill="#17323f"/>
+<circle cx="349" cy="266" r="5" fill="#fff"/><circle cx="463" cy="266" r="5" fill="#fff"/>
+<ellipse cx="401" cy="318" rx="30" ry="21" fill="#17323f"/>
+<path d="M401 336 v14 M401 350 q-24 22-48 6 M401 350 q24 22 48 6" fill="none" stroke="#17323f" stroke-width="7" stroke-linecap="round"/>
+<path d="M376 368 q25 14 50 0 q-3 42-25 42 q-22 0-25-42Z" fill="#ff7d9c"/>
+<circle cx="306" cy="326" r="20" fill="#ff9d76" opacity=".65"/><circle cx="496" cy="326" r="20" fill="#ff9d76" opacity=".65"/>
+<!-- patinhas na borda -->
+<ellipse cx="252" cy="438" rx="42" ry="30" fill="url(#fur)"/>
+<ellipse cx="550" cy="438" rx="42" ry="30" fill="url(#fur)"/>
+<g stroke="#c96a2b" stroke-width="6" stroke-linecap="round"><path d="M238 424 v22"/><path d="M262 424 v22"/><path d="M536 424 v22"/><path d="M560 424 v22"/></g>
+<!-- banheira -->
+<path d="M150 430 h502 l-34 112 q-7 24-34 24 H218 q-27 0-34-24Z" fill="url(#tub)"/>
+<rect x="128" y="402" width="546" height="48" rx="24" fill="#ffffff"/>
+<rect x="128" y="402" width="546" height="48" rx="24" fill="none" stroke="#cdeef0" stroke-width="4"/>
+<!-- espuma da banheira -->
+<g fill="#ffffff">
+<circle cx="205" cy="404" r="34"/><circle cx="272" cy="392" r="42"/><circle cx="348" cy="404" r="36"/><circle cx="456" cy="404" r="36"/><circle cx="532" cy="392" r="42"/><circle cx="600" cy="404" r="34"/>
+</g>
+<!-- patinha na banheira -->
+<g fill="#ffd166">
+<ellipse cx="401" cy="512" rx="34" ry="26"/><ellipse cx="356" cy="480" rx="15" ry="19"/><ellipse cx="388" cy="468" rx="15" ry="19"/><ellipse cx="420" cy="468" rx="15" ry="19"/><ellipse cx="450" cy="482" rx="15" ry="19"/>
+</g>
+<path d="M226 566 l-14 30 M576 566 l14 30" stroke="#0b7f8c" stroke-width="16" stroke-linecap="round"/>
+<!-- bolhas soltas -->
+<g fill="#ffffff" opacity=".9" stroke="#a8dff2" stroke-width="4">
+<circle cx="150" cy="238" r="24"/><circle cx="196" cy="180" r="15"/><circle cx="120" cy="322" r="14"/>
+<circle cx="646" cy="330" r="20"/><circle cx="610" cy="272" r="12"/><circle cx="560" cy="120" r="14"/>
+</g>
+<g fill="#ffffff"><circle cx="142" cy="230" r="6"/><circle cx="639" cy="323" r="5"/><circle cx="555" cy="115" r="4"/></g>
+<!-- coração -->
+<path d="M150 120 c-14-24-52-14-52 12 0 22 28 34 52 52 24-18 52-30 52-52 0-26-38-36-52-12Z" fill="#ff8a3d"/>
+</svg>

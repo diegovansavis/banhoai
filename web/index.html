@@ -1,31 +1,122 @@
 <!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>BanhoAí — agenda de banho e tosa</title><meta name="description" content="Agenda de banho e tosa para pet shop: agendamento pelo link, táxi dog, aviso na hora e WhatsApp pronto.">
-<link rel="manifest" href="/manifest.json"><link rel="icon" href="/favicon.png"><link rel="stylesheet" href="/style.css"></head><body>
-<div class="wrap">
- <div class="hero"><div class="logo">Banho<span>Aí</span> 🐾</div>
- <p class="sub">A agenda de banho e tosa do seu pet shop, sem caderno e sem perder tutor no WhatsApp.</p>
- <a class="btn orange" href="/BanhoAi.apk">📱 Baixar o aplicativo Android</a>
- <p class="sub" style="font-size:14px">Teste grátis por 7 dias · depois R$ 19,90 por 30 dias, sem fidelidade</p></div>
- <div class="grid">
-  <div class="card"><div class="big">🔔</div><b>Aviso na hora</b><p class="muted">Agendou pelo link, o celular toca até você aceitar ou recusar.</p></div>
-  <div class="card"><div class="big">🚕</div><b>Táxi dog</b><p class="muted">O tutor pede pra buscar em casa e já deixa o endereço.</p></div>
-  <div class="card"><div class="big">🛁</div><b>Etapas do dia</b><p class="muted">Aguardando, no banho, na tosa e pronto — num toque.</p></div>
-  <div class="card"><div class="big">💬</div><b>WhatsApp pronto</b><p class="muted">Confirmar, buscar e “pet pronto” com mensagem pronta.</p></div>
- </div>
- <div class="card" id="authCard">
-  <div class="chips"><button class="chip on" id="tabLogin">Entrar</button><button class="chip" id="tabReg">Criar conta grátis</button></div>
-  <form id="loginForm"><label>E-mail</label><input id="liEmail" type="email" required autocomplete="email">
-  <label>Senha</label><input id="liPass" type="password" required autocomplete="current-password">
-  <button class="btn">Entrar no BanhoAí</button></form>
-  <form id="regForm" style="display:none">
-   <label>Nome do pet shop</label><input id="rgShop" required placeholder="Ex.: Pet Shop do Bairro">
-   <label>Seu nome</label><input id="rgName" required><label>WhatsApp do pet shop</label><input id="rgPhone" required inputmode="tel" placeholder="(44) 99999-9999">
-   <label>E-mail</label><input id="rgEmail" type="email" required><label>Senha</label><input id="rgPass" type="password" required minlength="6">
-   <button class="btn teal">Começar 7 dias grátis 🐾</button>
-   <p class="muted">Sem cartão. Depois, Pro por R$ 19,90 a cada 30 dias se quiser continuar.</p></form>
- </div>
- <p class="log">BanhoAí · feito para pet shop de banho e tosa</p>
+<link rel="manifest" href="/manifest.json"><link rel="icon" href="/favicon.png"><link rel="stylesheet" href="/style.css">
+<script>if(new URLSearchParams(location.search).get('app')==='1'||window.AndroidBridge)document.documentElement.classList.add('in-app');</script>
+</head><body>
+<div class="wrap landing-wrap">
+ <header class="lp-top landing-only">
+  <a class="lp-brand" href="/" aria-label="BanhoAí — início"><span class="lp-paw" aria-hidden="true">🐾</span>Banho<span>Aí</span></a>
+  <nav class="lp-top-actions" aria-label="Acesso">
+   <a class="lp-top-link js-login" href="#comecar">Entrar</a>
+   <a class="btn lp-btn lp-btn-small js-reg" href="#comecar">Criar conta</a>
+  </nav>
+ </header>
+
+ <main>
+ <section class="lp-hero landing-only">
+  <div class="lp-hero-copy">
+   <p class="lp-eyebrow">🛁 Para pet shop de banho e tosa</p>
+   <h1>O dia do seu pet shop, <span>organizado num toque.</span></h1>
+   <p class="lp-lead">O tutor agenda pelo seu link, o celular avisa na hora e você acompanha cada pet: aguardando, no banho, na tosa e pronto.</p>
+   <div class="lp-ctas">
+    <a class="btn lp-btn js-reg" href="#comecar">Começar 7 dias grátis 🐾</a>
+    <a class="btn orange lp-btn" href="/BanhoAi.apk">📱 Baixar o APK Android</a>
+   </div>
+   <p class="lp-note">Sem cartão para testar · depois R$ 19,90 por 30 dias, sem fidelidade</p>
+   <ul class="lp-checks">
+    <li>✓ Link de agendamento do seu pet shop</li>
+    <li>✓ Aviso que toca até você aceitar</li>
+    <li>✓ WhatsApp com mensagem pronta</li>
+   </ul>
+  </div>
+  <div class="lp-visual">
+   <img src="/hero.svg" alt="Ilustração de cachorro sorrindo no banho, com espuma e bolhas" width="800" height="620">
+   <div class="lp-float lp-float-ready" aria-hidden="true"><span class="lp-float-ico">✅</span><div><b>Thor pronto!</b><small>Avisar o tutor no WhatsApp</small></div></div>
+   <div class="lp-float lp-float-wait" aria-hidden="true"><span class="lp-float-ico">🔔</span><div><b>Mel quer agendar</b><small>Hoje, 14h30 · banho + tosa</small></div></div>
+   <div class="lp-float lp-float-day" aria-hidden="true"><span class="lp-float-ico">📅</span><div><b>Hoje: 8 pets</b><small>3 prontos · 2 no banho · caixa do dia</small></div></div>
+   <p class="lp-example">Cartões de exemplo</p>
+  </div>
+ </section>
+
+ <section class="lp-section landing-only" aria-labelledby="como-funciona">
+  <p class="lp-kicker">Como funciona</p>
+  <h2 id="como-funciona">Do agendamento ao “pet pronto”, sem caderno.</h2>
+  <div class="lp-steps">
+   <article class="lp-step"><span class="lp-num">1</span><div class="lp-step-ico">🔗</div><h3>O tutor agenda pelo link</h3><p>Escolhe serviço, dia e horário — e pede táxi dog se precisar.</p></article>
+   <article class="lp-step"><span class="lp-num">2</span><div class="lp-step-ico">🔔</div><h3>Você aceita na hora</h3><p>O aviso toca em looping até aceitar ou recusar, mesmo com a tela bloqueada.</p></article>
+   <article class="lp-step"><span class="lp-num">3</span><div class="lp-step-ico">🛁</div><h3>Acompanha as etapas</h3><p>Aguardando, no banho, na tosa e pronto. Um toque para avançar.</p></article>
+   <article class="lp-step"><span class="lp-num">4</span><div class="lp-step-ico">💬</div><h3>Avisa que ficou pronto</h3><p>Mensagem pronta no WhatsApp para o tutor vir buscar.</p></article>
+  </div>
+ </section>
+
+ <section class="lp-section landing-only" aria-labelledby="recursos">
+  <p class="lp-kicker">Recursos</p>
+  <h2 id="recursos">Tudo que a rotina pede. Nada sobrando.</h2>
+  <div class="lp-features">
+   <article class="lp-feature"><div class="lp-feature-ico">🔗</div><h3>Link público</h3><p>Seu endereço próprio para mandar no WhatsApp e nas redes.</p></article>
+   <article class="lp-feature"><div class="lp-feature-ico">🔔</div><h3>Aviso em looping</h3><p>Agendamento novo toca até você responder. Não passa batido.</p></article>
+   <article class="lp-feature"><div class="lp-feature-ico">🛁</div><h3>Etapas do dia</h3><p>Veja de relance quem está esperando, no banho ou pronto.</p></article>
+   <article class="lp-feature"><div class="lp-feature-ico">🚕</div><h3>Táxi dog</h3><p>Buscar e entregar em casa, com endereço já no pedido.</p></article>
+   <article class="lp-feature"><div class="lp-feature-ico">💬</div><h3>WhatsApp pronto</h3><p>Confirmar, buscar e “pet pronto” sem digitar tudo de novo.</p></article>
+   <article class="lp-feature"><div class="lp-feature-ico">✂️</div><h3>Serviços por porte</h3><p>Preço e tempo certos para pet pequeno, médio e grande.</p></article>
+   <article class="lp-feature"><div class="lp-feature-ico">🐶</div><h3>Clientes e pets</h3><p>Histórico de cada bichinho, sempre à mão.</p></article>
+   <article class="lp-feature"><div class="lp-feature-ico">🤖</div><h3>Robozinho</h3><p>Dicas do dia para não esquecer nada importante.</p></article>
+  </div>
+ </section>
+
+ <section class="lp-section lp-start" id="comecar" aria-labelledby="preco">
+  <div class="lp-price landing-only">
+   <p class="lp-kicker">Preço simples</p>
+   <h2 id="preco">7 dias grátis.<br>Depois, <span>R$ 19,90</span> por 30 dias.</h2>
+   <ul class="lp-checks">
+    <li>✓ Sem cartão para começar</li>
+    <li>✓ Sem fidelidade: pagou, usou 30 dias</li>
+    <li>✓ Agenda, táxi dog e WhatsApp pronto inclusos</li>
+    <li>✓ Aplicativo Android e painel no navegador</li>
+   </ul>
+   <a class="btn orange lp-btn" href="/BanhoAi.apk">📱 Baixar o APK Android</a>
+  </div>
+  <div class="card lp-auth" id="authCard">
+   <div class="app-only lp-app-brand"><span aria-hidden="true">🐾</span> Banho<span>Aí</span></div>
+   <div class="chips"><button class="chip on" id="tabLogin">Entrar</button><button class="chip" id="tabReg">Criar conta grátis</button></div>
+   <form id="loginForm"><label>E-mail</label><input id="liEmail" type="email" required autocomplete="email">
+   <label>Senha</label><input id="liPass" type="password" required autocomplete="current-password">
+   <button class="btn">Entrar no BanhoAí</button></form>
+   <form id="regForm" style="display:none">
+    <label>Nome do pet shop</label><input id="rgShop" required placeholder="Ex.: Pet Shop do Bairro">
+    <label>Seu nome</label><input id="rgName" required><label>WhatsApp do pet shop</label><input id="rgPhone" required inputmode="tel" placeholder="(44) 99999-9999">
+    <label>E-mail</label><input id="rgEmail" type="email" required><label>Senha</label><input id="rgPass" type="password" required minlength="6">
+    <button class="btn teal">Começar 7 dias grátis 🐾</button>
+    <p class="muted">Sem cartão. Depois, Pro por R$ 19,90 a cada 30 dias se quiser continuar.</p></form>
+  </div>
+ </section>
+
+ <section class="lp-section landing-only" aria-labelledby="duvidas">
+  <p class="lp-kicker">Dúvidas rápidas</p>
+  <h2 id="duvidas">Perguntou, respondeu.</h2>
+  <div class="lp-faq">
+   <details><summary>Preciso de cartão para testar?</summary><p>Não. Você cria a conta e usa 7 dias grátis. Só paga se quiser continuar.</p></details>
+   <details><summary>Como o tutor agenda?</summary><p>Pelo link público do seu pet shop: ele escolhe o serviço, o dia e o horário, sem instalar nada.</p></details>
+   <details><summary>Funciona no celular?</summary><p>Sim. Baixe o APK Android para receber o aviso em looping, ou use o painel direto no navegador.</p></details>
+   <details><summary>Tem fidelidade?</summary><p>Não. São R$ 19,90 por 30 dias de uso. Não pagou, não renova — sem multa.</p></details>
+  </div>
+  <div class="lp-final">
+   <h2>Pronto para aposentar o caderno?</h2>
+   <a class="btn lp-btn js-reg" href="#comecar">Começar 7 dias grátis 🐾</a>
+  </div>
+ </section>
+ </main>
+
+ <footer class="lp-footer landing-only">
+  <span class="lp-brand lp-brand-small"><span class="lp-paw" aria-hidden="true">🐾</span>Banho<span>Aí</span></span>
+  <p>Agenda de banho e tosa para pet shop: link de agendamento, táxi dog, etapas do dia e WhatsApp pronto.</p>
+  <p class="lp-footer-note">Teste grátis por 7 dias · Pro R$ 19,90 por 30 dias</p>
+ </footer>
 </div><div class="toast" id="toast"></div><script src="/common.js"></script><script>
+if(new URLSearchParams(location.search).get('app')==='1'||window.AndroidBridge)document.documentElement.classList.add('in-app');
+document.querySelectorAll('.js-reg').forEach(a=>a.addEventListener('click',()=>tabReg.click()));
+document.querySelectorAll('.js-login').forEach(a=>a.addEventListener('click',()=>tabLogin.click()));
+</script><script>
 const L=$('#loginForm'),R=$('#regForm');
 tabLogin.onclick=()=>{L.style.display='';R.style.display='none';tabLogin.classList.add('on');tabReg.classList.remove('on')};
 tabReg.onclick=()=>{R.style.display='';L.style.display='none';tabReg.classList.add('on');tabLogin.classList.remove('on')};

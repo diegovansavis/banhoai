@@ -7,6 +7,7 @@
  <div class="hero">
   <div class="logo" style="font-size:34px" id="shopTitle">Banho<span>Aí</span> 🐾</div>
   <p class="sub" id="shopSub">Agende o banho do seu pet em menos de 1 minuto.</p>
+  <p class="sub" id="shopInfo" style="font-size:14px;margin:6px 0 0"></p>
  </div>
  <div id="loading" class="card"><p class="muted" style="margin:0">Carregando pet shop… 🐾</p></div>
  <div id="notFound" class="card" style="display:none">
@@ -17,17 +18,18 @@
  <form id="bookForm" style="display:none">
   <div class="card">
    <b>1. Qual serviço?</b>
-   <div class="chips" id="svcChips" style="margin-top:12px"></div>
-   <p style="margin:16px 0 8px"><b>Porte do pet</b></p>
+   <p style="margin:14px 0 8px"><b>Porte do pet</b></p>
    <div class="chips" id="sizeChips">
     <button type="button" class="chip" data-v="P">🐶 Pequeno</button>
     <button type="button" class="chip on" data-v="M">🐕 Médio</button>
     <button type="button" class="chip" data-v="G">🦮 Grande</button>
    </div>
+   <div id="svcList" style="margin-top:14px"></div>
   </div>
   <div class="card">
    <b>2. Qual dia?</b>
    <div class="dates" id="dateChips" style="margin-top:12px"></div>
+   <p class="muted" id="closedHint" style="font-size:14px"></p>
    <p style="margin:16px 0 8px"><b>Qual horário?</b></p>
    <div class="times" id="timeGrid"><p class="muted">Escolha o dia primeiro.</p></div>
   </div>
@@ -38,10 +40,10 @@
    <label>Seu WhatsApp</label><input id="bkPhone" required inputmode="tel" autocomplete="tel" placeholder="(44) 99999-9999">
    <div class="grid"><div><label>Nome do pet</label><input id="bkPet" required placeholder="Ex.: Thor"></div>
    <div><label>Raça</label><input id="bkBreed" placeholder="Ex.: Shih-tzu"></div></div>
-   <label class="row" style="font-size:16px"><input type="checkbox" id="bkTaxi" style="width:auto;margin:0"> 🚕 Táxi dog — buscar em casa</label>
+   <label class="row" id="bkTaxiRow" style="font-size:16px"><input type="checkbox" id="bkTaxi" style="width:auto;margin:0"> <span id="bkTaxiLabel">🚕 Táxi dog — buscar em casa</span></label>
    <div id="bkTaxiBox" style="display:none"><label>Endereço pra buscar</label>
    <input id="bkTaxiAddr" placeholder="Rua, número, bairro"></div>
-   <p class="muted" id="summary"></p>
+   <div class="summary-box" id="summary"></div>
    <button class="btn orange" id="btnSend">Agendar 🐾</button>
    <p class="muted" style="font-size:14px;text-align:center">A loja confirma pelo seu WhatsApp.</p>
   </div>
@@ -59,51 +61,122 @@
 <div class="toast" id="toast"></div>
 <script src="/common.js"></script>
 <script>
-const DEFAULT_SERVICES=[{name:'Banho',price:50},{name:'Tosa',price:60},{name:'Banho+Tosa',price:90},{name:'Hidratação',price:40}];
+const DEFAULT_SERVICES=[
+ {name:'Banho',icon:'🛁',description:'Banho completo com secagem e perfume',price_p:40,price_m:50,price_g:70,price:50,duration:60},
+ {name:'Tosa',icon:'✂️',description:'Tosa na máquina ou tesoura',price_p:50,price_m:60,price_g:85,price:60,duration:60},
+ {name:'Banho+Tosa',icon:'✨',description:'Banho completo + tosa',price_p:70,price_m:90,price_g:120,price:90,duration:90},
+ {name:'Hidratação',icon:'🧴',description:'Hidratação pra deixar o pelo macio',price_p:30,price_m:40,price_g:55,price:40,duration:30}];
+const DAY_LABEL=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+const SIZE_LABEL={P:'pequeno',M:'médio',G:'grande'};
 let shop=null,services=[],selSvc=0,selSize='M',selDate='',selTime='';
 
 const slug=decodeURIComponent((location.pathname.match(/^\/b\/([^/]+)/)||[])[1]||new URLSearchParams(location.search).get('slug')||'');
 const dateStr=d=>d.toLocaleDateString('en-CA');
 const fmtDate=d=>new Date(d+'T12:00:00').toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'2-digit'});
+const num=v=>{const n=Number(String(v==null?'':v).replace(',','.'));return isNaN(n)?0:n};
+
+// ---- configurações reais da loja ----
+function parseDays(v){
+  if(v===undefined||v===null||v==='')return [1,2,3,4,5,6];
+  let arr=v;
+  if(typeof v==='string'){try{arr=JSON.parse(v)}catch(_){arr=v.split(/[,\s;]+/)}}
+  if(!Array.isArray(arr))arr=[arr];
+  const names={dom:0,seg:1,ter:2,qua:3,qui:4,sex:5,sab:6,'sáb':6};
+  const out=[];
+  for(const x of arr){
+    let n=Number(x);
+    if(isNaN(n))n=names[String(x).trim().toLowerCase().slice(0,3)];
+    if(n>=0&&n<=6&&!out.includes(n))out.push(n);
+  }
+  return out.length?out.sort():(Array.isArray(v)&&!v.length?[]:[1,2,3,4,5,6]);
+}
+const cfg=()=>{
+  const s=shop||{};
+  const pick=(...keys)=>{for(const k of keys)if(s[k]!==undefined&&s[k]!==null&&s[k]!=='')return s[k];return undefined};
+  const taxiRaw=pick('taxi_enabled','taxiEnabled');
+  return {
+    opening:String(pick('opening_time','openingTime')||'08:00').slice(0,5),
+    closing:String(pick('closing_time','closingTime')||'18:00').slice(0,5),
+    slot:Number(pick('slot_minutes','slotMinutes'))||30,
+    days:parseDays(pick('work_days','workDays')),
+    taxi:taxiRaw===undefined?true:(taxiRaw===true||Number(taxiRaw)===1),
+    taxiFee:num(pick('taxi_fee','taxiFee')),
+    address:pick('address')||'',city:pick('city')||'',
+  };
+};
+function priceFor(s,size){
+  if(!s)return 0;
+  const k='price_'+String(size||'M').toLowerCase();
+  const v=s[k]!==undefined&&s[k]!==null?s[k]:(s['price'+size]!==undefined?s['price'+size]:s.price);
+  return num(v);
+}
+const toMin=t=>{const p=String(t||'').split(':');return (Number(p[0])||0)*60+(Number(p[1])||0)};
 
 function summary(){
-  const s=services[selSvc];
-  $('#summary').textContent=s?('Você escolheu: '+s.name+' ('+money(s.price)+')'
-    +(selDate?' · '+fmtDate(selDate):'')+(selTime?' às '+selTime:'')+'.'):'';
+  const s=services[selSvc];const c=cfg();
+  const box=$('#summary');
+  if(!s){box.innerHTML='';return}
+  const taxi=$('#bkTaxi').checked&&c.taxi;
+  const svcPrice=priceFor(s,selSize);
+  const total=svcPrice+(taxi?c.taxiFee:0);
+  box.innerHTML='<div class="row"><span class="grow">'+esc(s.icon||'🐾')+' '+esc(s.name)+' · porte '+SIZE_LABEL[selSize]
+    +(s.duration?' · '+esc(s.duration)+' min':'')+'</span><b>'+money(svcPrice)+'</b></div>'
+    +(taxi?'<div class="row"><span class="grow">🚕 Táxi dog</span><b>'+money(c.taxiFee)+'</b></div>':'')
+    +(selDate?'<div class="row"><span class="grow">📅 '+fmtDate(selDate)+(selTime?' às '+selTime:'')+'</span></div>':'')
+    +'<div class="row summary-total"><span class="grow">Total</span><b>'+money(total)+'</b></div>';
 }
 function renderServices(){
-  $('#svcChips').innerHTML=services.map((s,i)=>'<button type="button" class="chip'+(i===selSvc?' on':'')+'" data-i="'+i+'">'
-    +esc(s.name)+' · '+money(s.price)+'</button>').join('');
-  $$('#svcChips .chip').forEach(c=>c.onclick=()=>{selSvc=Number(c.dataset.i);renderServices();summary()});
+  $('#svcList').innerHTML=services.map((s,i)=>'<button type="button" class="svc-opt'+(i===selSvc?' on':'')+'" data-i="'+i+'">'
+    +'<span class="svc-ico">'+esc(s.icon||'🐾')+'</span><span class="grow" style="text-align:left"><b>'+esc(s.name)+'</b>'
+    +(s.description?'<br><small class="muted">'+esc(s.description)+'</small>':'')
+    +'<br><small class="muted">P '+money(priceFor(s,'P'))+' · M '+money(priceFor(s,'M'))+' · G '+money(priceFor(s,'G'))
+    +(s.duration?' · '+esc(s.duration)+' min':'')+'</small></span>'
+    +'<b class="svc-price">'+money(priceFor(s,selSize))+'</b></button>').join('');
+  $$('#svcList .svc-opt').forEach(b=>b.onclick=()=>{selSvc=Number(b.dataset.i);renderServices();summary()});
 }
 $$('#sizeChips .chip').forEach(c=>c.onclick=()=>{
   selSize=c.dataset.v;$$('#sizeChips .chip').forEach(x=>x.classList.toggle('on',x===c));
+  renderServices();summary();
 });
 function renderDates(){
-  const days=[];
+  const c=cfg();const days=[];
   for(let i=0;i<14;i++){const d=new Date();d.setDate(d.getDate()+i);days.push(d)}
-  $('#dateChips').innerHTML=days.map(d=>{
+  $('#dateChips').innerHTML=days.map((d,i)=>{
     const v=dateStr(d);
-    const label=(i=>i===0?'Hoje':i===1?'Amanhã':d.toLocaleDateString('pt-BR',{weekday:'short'}))(days.indexOf(d));
-    return '<button type="button" class="chip'+(v===selDate?' on':'')+'" data-v="'+v+'">'+label+'<br>'
-      +String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+'</button>';
+    const closed=!c.days.includes(d.getDay());
+    const label=i===0?'Hoje':i===1?'Amanhã':d.toLocaleDateString('pt-BR',{weekday:'short'});
+    return '<button type="button" class="chip date-chip'+(v===selDate?' on':'')+(closed?' closed':'')+'" data-v="'+v+'"'+(closed?' disabled':'')+'>'+label+'<br>'
+      +String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')
+      +(closed?'<br><small>fechado</small>':'')+'</button>';
   }).join('');
-  $$('#dateChips .chip').forEach(c=>c.onclick=()=>{selDate=c.dataset.v;selTime='';renderDates();loadTimes();summary()});
+  $$('#dateChips .chip').forEach(ch=>ch.onclick=()=>{selDate=ch.dataset.v;selTime='';renderDates();loadTimes();summary()});
+  const closedDays=DAY_LABEL.filter((_,i)=>!c.days.includes(i));
+  $('#closedHint').textContent=closedDays.length?'Fechado: '+closedDays.join(', ')+'.':'Aberto todos os dias! 🐾';
 }
 async function loadTimes(){
   const grid=$('#timeGrid');grid.innerHTML='<p class="muted">Conferindo horários…</p>';
+  const c=cfg();
+  const day=new Date(selDate+'T12:00:00').getDay();
+  if(!c.days.includes(day)){
+    grid.innerHTML='<p class="muted">A loja não abre nesse dia. Escolha outro dia. 🐾</p>';return;
+  }
   let occupied=[];
   try{occupied=await api('/api/appointments/occupied/'+shop.id+'/'+selDate)}catch(_){occupied=[]}
   if(!Array.isArray(occupied))occupied=[];
   const now=new Date(),isToday=selDate===dateStr(now);
   const nowMin=now.getHours()*60+now.getMinutes();
-  let html='';
-  for(let m=8*60;m<=17*60+30;m+=30){
+  let start=toMin(c.opening),end=toMin(c.closing);
+  if(end<=start){start=8*60;end=18*60}
+  const slot=c.slot>0?c.slot:30;
+  let html='',free=0;
+  for(let m=start;m+slot<=end;m+=slot){
     const t=String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
     const busy=occupied.includes(t)||(isToday&&m<=nowMin);
+    if(!busy)free++;
     html+='<button type="button" class="time'+(t===selTime?' on':'')+'" data-v="'+t+'"'+(busy?' disabled':'')+'>'+t+'</button>';
   }
-  grid.innerHTML=html;
+  grid.innerHTML=html||'<p class="muted">Sem horários nesse dia.</p>';
+  if(html&&!free)grid.innerHTML+='<p class="muted" style="grid-column:1/-1">Horários de hoje esgotados — escolha outro dia. 🐾</p>';
   $$('#timeGrid .time').forEach(b=>b.onclick=()=>{selTime=b.dataset.v;loadTimesKeep();summary()});
 }
 function loadTimesKeep(){$$('#timeGrid .time').forEach(b=>b.classList.toggle('on',b.dataset.v===selTime))}
@@ -111,28 +184,33 @@ function loadTimesKeep(){$$('#timeGrid .time').forEach(b=>b.classList.toggle('on
 $('#bkTaxi').onchange=e=>{
   $('#bkTaxiBox').style.display=e.target.checked?'':'none';
   if(e.target.checked)$('#bkTaxiAddr').focus();
+  summary();
 };
 
 $('#bookForm').onsubmit=async e=>{
   e.preventDefault();
-  const s=services[selSvc];
+  const s=services[selSvc];const c=cfg();
   if(!s)return toast('Escolha o serviço.');
   if(!selDate)return toast('Escolha o dia.');
   if(!selTime)return toast('Escolha o horário.');
-  const taxi=$('#bkTaxi').checked;
+  const taxi=$('#bkTaxi').checked&&c.taxi;
   if(taxi&&!$('#bkTaxiAddr').value.trim())return toast('Informe o endereço pra buscar o pet.');
+  const svcPrice=priceFor(s,selSize);
   const btn=$('#btnSend');btn.disabled=true;btn.textContent='Enviando…';
   try{
     await api('/api/appointments',{method:'POST',body:JSON.stringify({
       barberId:shop.id,
       customerName:$('#bkTutor').value.trim(),customerPhone:$('#bkPhone').value.trim(),
       petName:$('#bkPet').value.trim(),petBreed:$('#bkBreed').value.trim(),petSize:selSize,
-      serviceId:s.id||null,serviceName:s.name,servicePrice:Number(s.price)||0,
+      serviceId:s.id||null,serviceName:s.name,servicePrice:svcPrice,
       date:selDate,time:selTime,taxi,taxiAddress:taxi?$('#bkTaxiAddr').value.trim():'',
+      taxiFee:taxi?c.taxiFee:0,
       status:'pending',stage:'aguardando'})});
     $('#bookForm').style.display='none';
-    $('#successText').textContent=s.name+' pro '+($('#bkPet').value.trim()||'seu pet')+' — '+fmtDate(selDate)+' às '+selTime
-      +(taxi?' · com táxi dog 🚕':'')+' na '+(shop.barbershop_name||'loja')+'.';
+    $('#successText').textContent=(s.icon||'🐾')+' '+s.name+' pro '+($('#bkPet').value.trim()||'seu pet')
+      +' (porte '+SIZE_LABEL[selSize]+') — '+fmtDate(selDate)+' às '+selTime
+      +(taxi?' · com táxi dog 🚕':'')+' na '+(shop.barbershop_name||shop.shopName||'loja')
+      +'. Total: '+money(svcPrice+(taxi?c.taxiFee:0))+'.';
     $('#success').style.display='';window.scrollTo(0,0);
   }catch(x){
     toast(x.message);
@@ -146,10 +224,26 @@ $('#bookForm').onsubmit=async e=>{
     const d=await api('/api/barbershop/'+encodeURIComponent(slug));
     shop=d.shop;
     services=(Array.isArray(d.services)&&d.services.length)?d.services:DEFAULT_SERVICES;
-    document.title=(shop.barbershop_name||'Pet shop')+' — agendar banho e tosa';
-    $('#shopTitle').textContent=(shop.barbershop_name||'Pet shop')+' 🐾';
-    $('#shopSub').textContent='Agende o banho do seu pet na '+(shop.barbershop_name||'loja')+' em menos de 1 minuto.';
-    selDate=dateStr(new Date());
+    const c=cfg();
+    const shopName=shop.barbershop_name||shop.shopName||'Pet shop';
+    document.title=shopName+' — agendar banho e tosa';
+    $('#shopTitle').textContent=shopName+' 🐾';
+    $('#shopSub').textContent='Agende o banho do seu pet na '+shopName+' em menos de 1 minuto.';
+    const info=[];
+    if(c.address||c.city)info.push('📍 '+[c.address,c.city].filter(Boolean).join(' · '));
+    info.push('🕐 '+c.opening+'–'+c.closing+' · '+(c.days.length===7?'todos os dias':c.days.map(d2=>DAY_LABEL[d2]).join(', ')));
+    if(c.taxi)info.push('🚕 Táxi dog'+(c.taxiFee?' '+money(c.taxiFee):''));
+    $('#shopInfo').textContent=info.join('  ·  ');
+    $('#bkTaxiRow').style.display=c.taxi?'':'none';
+    if(!c.taxi){$('#bkTaxi').checked=false;$('#bkTaxiBox').style.display='none'}
+    $('#bkTaxiLabel').textContent='🚕 Táxi dog — buscar em casa'+(c.taxiFee?' (+'+money(c.taxiFee)+')':'');
+    // primeiro dia aberto a partir de hoje
+    selDate='';
+    for(let i=0;i<14;i++){
+      const d2=new Date();d2.setDate(d2.getDate()+i);
+      if(c.days.includes(d2.getDay())){selDate=dateStr(d2);break}
+    }
+    if(!selDate)selDate=dateStr(new Date());
     renderServices();renderDates();summary();
     $('#loading').style.display='none';$('#bookForm').style.display='';
     loadTimes();

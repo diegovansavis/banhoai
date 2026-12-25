@@ -42,6 +42,9 @@ Maringá, PR, mas funciona para qualquer pet shop do Brasil.
   chamar de volta quem já passou do tempo do próximo banho.
 - **Robozinho assistente** — resumo do dia e dicas no painel, pra começar o
   dia sabendo quantos pets vêm e o que precisa de atenção.
+- **Painel completo da loja** — resumo do dia, agenda, serviços com preço
+  por porte, clientes e pets com histórico, configurações de horários,
+  dias de funcionamento e táxi dog, tudo num lugar só.
 - **Cadastro isolado por pet shop** — cada loja vê só os próprios clientes,
   pets e agendamentos. Conta nova nasce limpa, sem dado de outra loja.
 - **Tutorial guiado** — na primeira entrada, um passo por vez com botão
@@ -55,9 +58,11 @@ Maringá, PR, mas funciona para qualquer pet shop do Brasil.
 - **Painel do dono do sistema** — acompanhamento das lojas e dos logs, só
   para o administrador.
 
-**Versão atual: 1.0** (25/12/2026) — lançamento: agenda de banho e tosa com
-link público, táxi dog, aviso em looping, etapas do dia e WhatsApp pronto,
-em Android nativo Kotlin.
+**Versão atual: 1.1** (25/12/2026) — página inicial nova com ilustração própria,
+painel completo no padrão AgendaFio: resumo do dia, clientes e pets,
+configurações da loja, horários e dias de funcionamento, táxi dog com taxa,
+serviços com preço por porte (P/M/G), tutorial guiado e conta de teste
+preenchida com exemplos.
 
 ## Como funciona
 
