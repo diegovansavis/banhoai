@@ -501,7 +501,7 @@ export default {
     const method = req.method;
     try {
       // ---------- health ----------
-      if (path === '/api/health') return json({ app: 'BanhoAí', status: 'ok', version: '1.2', paymentConfigured: true, paymentProvider: 'infinitepay' });
+      if (path === '/api/health') return json({ app: 'BanhoAí', status: 'ok', version: '1.3', paymentConfigured: true, paymentProvider: 'infinitepay' });
       // ---------- admin login ----------
       if (path === '/api/admin/login' && method === 'POST') {
         if (!env.ADMIN_EMAIL || !env.ADMIN_PASSWORD_HASH) return json({ error: 'Admin não configurado.' }, 503);
@@ -841,8 +841,11 @@ export default {
       if (path === '/api/auth/reset-password' && method === 'POST') {
         const barbers = await all(env, 'barbers');
         const u = barbers.find(b => (b.email || '').toLowerCase() === (body.email || '').toLowerCase());
-        if (!u || String(u.cpf || '').replace(/\D/g, '') !== String(body.cpf || '').replace(/\D/g, ''))
-          return json({ success: false, message: 'E-mail ou CPF inválidos.' }, 400);
+        const doc = String(body.cpf || '').replace(/\D/g, '');
+        const cpfOk = doc && String(u?.cpf || '').replace(/\D/g, '') === doc;
+        const phoneOk = doc && String(u?.phone || '').replace(/\D/g, '') === doc;
+        if (!u || (!cpfOk && !phoneOk))
+          return json({ success: false, message: 'E-mail, CPF ou WhatsApp inválidos.' }, 400);
         u.password = await pbkdf2(body.password); await put(env, 'barbers', u);
         return json({ success: true, message: 'Senha atualizada com sucesso!' });
       }

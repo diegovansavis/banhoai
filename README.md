@@ -58,11 +58,12 @@ Maringá, PR, mas funciona para qualquer pet shop do Brasil.
 - **Painel do dono do sistema** — acompanhamento das lojas e dos logs, só
   para o administrador.
 
-**Versão atual: 1.2** (25/12/2026) — botão **Criar conta Pro** na página
-inicial e no aplicativo, Pro por **R$ 29,90 a cada 30 dias** via InfinitePay
-(Checkout Integrado Pix/cartão, liberação só após confirmação, sem
-recorrência automática), tela de plano/vencimento com botão **Não renovar**
-e painel admin com lojas e logs de erro, no padrão do AgendaFio.
+**Versão atual: 1.3** (25/12/2026) — tela de entrada no padrão do
+AgendaFio (Voltar ao Início, ícone, **Acesso do Pet Shop**, campos com
+ícone, botão **Entrar na Conta**, **Acesso ADMIN** e **Esqueci a senha**
+com recuperação por CPF ou WhatsApp cadastrado), mantendo a identidade
+visual própria do BanhoAí. Cadastro no mesmo padrão, com campo de CPF
+para recuperação de senha.
 
 ## Como funciona
 
