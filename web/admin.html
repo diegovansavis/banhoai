@@ -28,7 +28,7 @@
    <button class="btn teal">Criar conta</button>
   </form>
 
-  <div class="row"><h2 class="grow">🐞 Logs de erro</h2>
+  <div class="row"><h2 class="grow">🐞 Logs — ações e erros</h2>
    <button class="btn ghost small" id="btnLogsRefresh">Atualizar</button>
    <button class="btn ghost small" id="btnLogsCopy">Copiar</button>
    <button class="btn red small" id="btnLogsClear">Limpar</button></div>
@@ -36,7 +36,7 @@
  </div>
 </div>
 <div class="toast" id="toast"></div>
-<script src="/common.js"></script>
+<script src="/common.js"></script><script src="/error-log.js"></script>
 <script>
 let logs=[],shops=[];
 async function aapi(path,opt={}){
@@ -119,11 +119,11 @@ async function loadLogs(){
 }
 $('#btnLogsRefresh').onclick=loadLogs;
 $('#btnLogsCopy').onclick=async()=>{
-  const txt=logs.length?logs.map(l=>'['+(l.last_at||l.created_at||'')+'] '+(l.source||'')+' '+ (l.where||'')+' — '+(l.message||'')+(l.count>1?' ('+l.count+'x)':'')+(l.context?' | '+l.context:'')).join('\n'):'Sem erros.';
+  const txt=logs.length?logs.map(l=>'['+(l.last_at||l.created_at||'')+'] '+(l.source||'')+' '+ (l.where||'')+' — '+(l.message||'')+(l.count>1?' ('+l.count+'x)':'')+(l.context?' | '+l.context:'')).join('\n'):'Sem logs.';
   try{await navigator.clipboard.writeText(txt);toast('Logs copiados!')}catch(_){prompt('Copie os logs:',txt)}
 };
 $('#btnLogsClear').onclick=async()=>{
-  if(!confirm('Limpar todos os logs de erro?'))return;
+  if(!confirm('Limpar todos os logs?'))return;
   try{await aapi('/api/admin/logs',{method:'DELETE'});toast('Logs limpos.');loadLogs()}
   catch(x){toast(x.message)}
 };

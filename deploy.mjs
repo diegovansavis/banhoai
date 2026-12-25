@@ -66,7 +66,7 @@ const put = runCloudflare(`async () => {
   const form = new FormData();
   const metadata = {
     main_module: 'worker.js',
-    assets: { jwt: ${JSON.stringify(completionJwt)}, config: { html_handling: 'auto-trailing-slash', run_worker_first: ['/api/*', '/b/*', '/BanhoAi.apk'] } },
+    assets: { jwt: ${JSON.stringify(completionJwt)}, config: { html_handling: 'auto-trailing-slash', run_worker_first: ['/api/*', '/b/*', '/BanhoAi.apk', '/register', '/register.html', '/login', '/login.html'] } },
     bindings: ${JSON.stringify(bindings)},
     compatibility_date: '2026-12-24',
     workers_dev: true,

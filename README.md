@@ -53,17 +53,20 @@ Maringá, PR, mas funciona para qualquer pet shop do Brasil.
 - **Atualização automática** — o aplicativo confere versão nova em segundo
   plano e avisa até atualizar. Ninguém fica com o aplicativo velho sem
   saber.
-- **Log de erros** — discreto, pra mandar pra correção quando algo der
-  errado, sem dados pessoais.
+- **Log de ações e erros** — cliques, cadastros, logins e falhas aparecem
+  agrupados no painel admin, sem senha, CPF ou dados pessoais, pra
+  corrigir qualquer problema pelo log.
 - **Painel do dono do sistema** — acompanhamento das lojas e dos logs, só
   para o administrador.
 
-**Versão atual: 1.3** (25/12/2026) — tela de entrada no padrão do
-AgendaFio (Voltar ao Início, ícone, **Acesso do Pet Shop**, campos com
-ícone, botão **Entrar na Conta**, **Acesso ADMIN** e **Esqueci a senha**
-com recuperação por CPF ou WhatsApp cadastrado), mantendo a identidade
-visual própria do BanhoAí. Cadastro no mesmo padrão, com campo de CPF
-para recuperação de senha.
+**Versão atual: 1.4** (25/12/2026) — cadastro completo no padrão do
+AgendaFio (nome, pet shop, CPF, WhatsApp, CEP com busca automática,
+endereço, complemento, número, cidade, UF, e-mail e senha com
+confirmação), nos planos grátis e Pro: conta criada de verdade no
+servidor, mensagem **"Conta criada com sucesso!"** e redirecionamento
+para a tela de login. Log completo de ações e erros (cliques, cadastros,
+logins, pagamentos e falhas de comunicação) no painel admin, agrupado e
+sem dados sensíveis.
 
 ## Como funciona
 

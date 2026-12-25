@@ -72,7 +72,7 @@ function publicBarber(b) { if (!b) return b; const { password, cpf, ...rest } = 
 function ownBarber(b) { if (!b) return b; const { password, ...rest } = b; return rest; }
 async function logError(env, source, where, message, context) {
   try {
-    const clean = (v, n) => String(v == null ? '' : v).replace(/[\w.+-]+@[\w-]+\.[\w.]+/g, '[email]').replace(/\b\d{8,}\b/g, '[numero]').slice(0, n);
+    const clean = (v, n) => String(v == null ? '' : v).replace(/[\w.+-]+@[\w-]+\.[\w.]+/g, '[email]').replace(/\d{3}\.?\d{3}\.?\d{3}-?\d{2}/g, '[cpf]').replace(/\(?\d{2}\)?\s?9?\d{4}-?\d{4}/g, '[telefone]').replace(/\b\d{8,}\b/g, '[numero]').slice(0, n);
     const entry = { source: clean(source, 40), where: clean(where, 200), message: clean(message, 500), context: clean(context, 500) };
     // Agrupa repetição: mesmo erro de novo só soma no contador e atualiza a
     // hora da última vez, em vez de encher o painel com centenas de linhas.
@@ -176,6 +176,7 @@ async function processInfinitePayPayment(env, payload) {
   if (paidAmount < Number(order.amount_cents || PRO_PRICE_CENTS)) { await logError(env, 'servidor', 'infinitepay webhook', 'Valor pago menor que o Pro', ''); return { ok: false, reason: 'valor menor' }; }
   order.status = 'paid'; order.transaction_nsu = transactionNsu; order.paid_at = new Date().toISOString();
   await put(env, 'payment_orders', order);
+  await logError(env, 'servidor/acao', 'infinitepay', 'Pagamento Pro confirmado e liberado', order.kind || '');
   if (order.kind === 'upgrade' && order.user_id) {
     const user = await getOne(env, 'barbers', order.user_id);
     if (user) await activatePro(env, user);
@@ -493,6 +494,11 @@ export default {
       h.set('Content-Disposition', 'attachment; filename="BanhoAi.apk"');
       return new Response(r.body, { status: r.status, headers: h });
     }
+    if (path === '/register' || path === '/register.html') {
+      const plan = url.searchParams.get('plan') || url.searchParams.get('plano') || 'free';
+      return Response.redirect(url.origin + '/?plano=' + (plan === 'pro' ? 'pro' : 'free') + '#comecar', 302);
+    }
+    if (path === '/login' || path === '/login.html') return Response.redirect(url.origin + '/#comecar', 302);
     if (!path.startsWith('/api/')) return env.ASSETS.fetch(req);
     let body = {};
     const raw = await req.text();
@@ -501,12 +507,15 @@ export default {
     const method = req.method;
     try {
       // ---------- health ----------
-      if (path === '/api/health') return json({ app: 'BanhoAí', status: 'ok', version: '1.3', paymentConfigured: true, paymentProvider: 'infinitepay' });
+      if (path === '/api/health') return json({ app: 'BanhoAí', status: 'ok', version: '1.4', paymentConfigured: true, paymentProvider: 'infinitepay' });
       // ---------- admin login ----------
       if (path === '/api/admin/login' && method === 'POST') {
         if (!env.ADMIN_EMAIL || !env.ADMIN_PASSWORD_HASH) return json({ error: 'Admin não configurado.' }, 503);
-        if ((body.email || '').toLowerCase() !== env.ADMIN_EMAIL.toLowerCase() || !(await checkPassword(body.password || '', env.ADMIN_PASSWORD_HASH)))
+        if ((body.email || '').toLowerCase() !== env.ADMIN_EMAIL.toLowerCase() || !(await checkPassword(body.password || '', env.ADMIN_PASSWORD_HASH))) {
+          await logError(env, 'servidor', '/api/admin/login', 'Login admin recusado (credenciais inválidas)', '');
           return json({ error: 'Credenciais inválidas.' }, 401);
+        }
+        await logError(env, 'servidor/acao', '/api/admin/login', 'Login admin realizado', '');
         return json({ success: true, token: await makeToken(env, { role: 'admin' }) });
       }
       const isAdminRoute = path.startsWith('/api/admin/') && path !== '/api/admin/login';
@@ -521,37 +530,52 @@ export default {
       }
       // ---------- cadastro ----------
       if (path === '/api/auth/register-now' && method === 'POST') {
-        const { plan, name, email, password, phone, billingCycle } = body; const barbershopName = body.shopName || body.barbershopName; const cpf = body.cpf || ''; const cep = body.cep || ''; const address = body.address || ''; const addressNumber = body.addressNumber || ''; const complement = body.complement || ''; const city = body.city || ''; const state = body.state || '';
-        if (!name || !email || !password || !phone || !barbershopName)
-          return json({ error: 'Preencha todos os campos obrigatórios corretamente.' }, 400);
+        const plan = body.plan === 'pro' ? 'pro' : 'free';
+        const name = String(body.name || '').trim(); const email = String(body.email || '').trim().toLowerCase();
+        const password = String(body.password || ''); const phone = String(body.phone || '').replace(/\D/g, '');
+        const barbershopName = String(body.shopName || body.barbershopName || '').trim();
+        const cpf = String(body.cpf || '').replace(/\D/g, ''); const cep = String(body.cep || '').replace(/\D/g, '');
+        const street = String(body.address || '').trim(); const addressNumber = String(body.addressNumber || '').trim();
+        const complement = String(body.complement || '').trim(); const city = String(body.city || '').trim();
+        const state = String(body.state || '').trim().toUpperCase();
+        const address = [street, addressNumber, complement].filter(Boolean).join(', ');
+        if (!name || !email || !password || !phone || !barbershopName || !cpf || !cep || !street || !addressNumber || !city || !state)
+          { await logError(env, 'servidor', '/api/auth/register-now', 'Cadastro recusado: campo obrigatório faltando', 'plano ' + plan); return json({ error: 'Preencha todos os campos obrigatórios.' }, 400); }
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { await logError(env, 'servidor', '/api/auth/register-now', 'Cadastro recusado: Confira o e-mail de acesso.', 'plano ' + plan); return json({ error: 'Confira o e-mail de acesso.' }, 400); }
+        if (password.length < 6) { await logError(env, 'servidor', '/api/auth/register-now', 'Cadastro recusado: A senha precisa ter pelo menos 6 caracteres.', 'plano ' + plan); return json({ error: 'A senha precisa ter pelo menos 6 caracteres.' }, 400); }
+        if (cpf.length !== 11) { await logError(env, 'servidor', '/api/auth/register-now', 'Cadastro recusado: Confira o CPF: são 11 números.', 'plano ' + plan); return json({ error: 'Confira o CPF: são 11 números.' }, 400); }
+        if (phone.length < 10) { await logError(env, 'servidor', '/api/auth/register-now', 'Cadastro recusado: Confira o celular / WhatsApp com DDD.', 'plano ' + plan); return json({ error: 'Confira o celular / WhatsApp com DDD.' }, 400); }
+        if (cep.length !== 8) { await logError(env, 'servidor', '/api/auth/register-now', 'Cadastro recusado: Confira o CEP: são 8 números.', 'plano ' + plan); return json({ error: 'Confira o CEP: são 8 números.' }, 400); }
+        if (state.length !== 2) { await logError(env, 'servidor', '/api/auth/register-now', 'Cadastro recusado: Confira o estado (UF), ex.: PR.', 'plano ' + plan); return json({ error: 'Confira o estado (UF), ex.: PR.' }, 400); }
         const blacklist = await all(env, 'email_blacklist');
         if (blacklist.some(x => (x.email || '').toLowerCase() === email.toLowerCase()))
           return json({ message: 'Este e-mail não pode ser utilizado para criar uma nova conta.' }, 403);
         const barbers = await all(env, 'barbers');
         if (barbers.some(b => (b.email || '').toLowerCase() === email.toLowerCase()))
-          return json({ message: 'Este e-mail já está cadastrado.' }, 400);
+          { await logError(env, 'servidor', '/api/auth/register-now', 'Cadastro recusado: e-mail já cadastrado', 'plano ' + plan); return json({ message: 'Este e-mail já está cadastrado.' }, 400); }
         const base = {
           email, name, barbershop_name: barbershopName, password: await pbkdf2(password),
           cpf, phone, cep, address, address_number: addressNumber, complement: complement || null, city, state,
         };
         if (plan === 'free') {
-          const created=await put(env, 'barbers', { ...base, plan: 'free', status: 'active', expires_at: new Date(Date.now() + 7 * 864e5).toISOString() }); await ensureShopDefaults(env,created);
-          return json({ success: true, message: 'Conta grátis criada com sucesso!' });
+          const created=await put(env, 'barbers', { ...base, plan: 'free', status: 'active', expires_at: new Date(Date.now() + 7 * 864e5).toISOString() }); await ensureShopDefaults(env,created); await logError(env, 'servidor/acao', '/api/auth/register-now', 'Conta grátis criada com sucesso', barbershopName + ' · ' + city + '/' + state);
+          return json({ success: true, message: 'Conta criada com sucesso!', email });
         }
         for (const old of await all(env, 'pending_registrations'))
           if ((old.email || '').toLowerCase() === email.toLowerCase()) await del(env, 'pending_registrations', old.id);
         const pending = await put(env, 'pending_registrations', { ...base, billingCycle: 'ONE_TIME' });
         const order = await put(env, 'payment_orders', { kind: 'register', pending_id: pending.id, email, amount_cents: PRO_PRICE_CENTS, status: 'pending', provider: 'infinitepay' });
         const checkoutUrl = await createProCheckout(env, url.origin, order);
-        if (!checkoutUrl) return json({ message: 'Não foi possível gerar o pagamento agora. Tente de novo ou comece pelo teste grátis de 7 dias.' }, 502);
-        return json({ checkoutUrl, orderId: order.id });
+        if (!checkoutUrl) { await logError(env, 'servidor', '/api/auth/register-now', 'Cadastro Pro sem checkout InfinitePay', barbershopName); return json({ message: 'Não foi possível gerar o pagamento agora. Tente de novo ou comece pelo teste grátis de 7 dias.' }, 502); }
+        await logError(env, 'servidor/acao', '/api/auth/register-now', 'Cadastro Pro aguardando pagamento (checkout gerado)', barbershopName + ' · ' + city + '/' + state);
+        return json({ success: true, checkoutUrl, orderId: order.id, message: 'Cadastro recebido! Redirecionando para o pagamento InfinitePay…' });
       }
       // ---------- login ----------
       if ((path === '/api/login' || path === '/api/auth/login') && method === 'POST') {
         const barbers = await all(env, 'barbers');
         const user = barbers.find(b => (b.email || '').toLowerCase() === (body.email || '').toLowerCase());
-        if (!user || !(await checkPassword(body.password || '', user.password))) return json({ error: 'Credenciais inválidas.' }, 401);
-        if (user.status !== 'active') return json({ error: 'Conta não ativada. Realize o pagamento.' }, 403); await ensureShopDefaults(env,user);
+        if (!user || !(await checkPassword(body.password || '', user.password))) { await logError(env, 'servidor', '/api/login', user ? 'Login recusado: senha errada' : 'Login recusado: e-mail não cadastrado', ''); return json({ error: 'Credenciais inválidas.' }, 401); }
+        if (user.status !== 'active') { await logError(env, 'servidor', '/api/login', 'Login recusado: conta não ativada (pagamento pendente)', user.barbershop_name || ''); return json({ error: 'Conta não ativada. Realize o pagamento.' }, 403); } await ensureShopDefaults(env,user); await logError(env, 'servidor/acao', '/api/login', 'Login realizado', user.barbershop_name || '');
         return json({ message: 'Login realizado com sucesso!', user: ownBarber(user), token: await makeToken(env, { role: 'barber', id: user.id }) });
       }
       // ---------- upgrade / renovação Pro (InfinitePay) ----------
