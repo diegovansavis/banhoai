@@ -146,6 +146,11 @@ a tela bloqueada é exclusivo do aplicativo.
 - O aplicativo organiza a agenda; ele não substitui a ficha de saúde do
   pet nem registro veterinário.
 
+## Versão atual
+
+**1.9** (versionCode 10) — barra de baixo maior e organizada: botões com
+mínimo de 56px, fonte maior e espaçamento, mais fácil de tocar.
+
 ## Créditos
 
 O BanhoAí foi criado pelo **Diego Vansavis** junto com a **IA Muse**
