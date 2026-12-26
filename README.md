@@ -60,7 +60,7 @@ Maringá, PR, mas funciona para qualquer pet shop do Brasil.
   contas criadas com plano/vencimento e ações, criar conta manual,
   e-mails bloqueados (spam/blacklist) e logs, só para o administrador.
 
-**Versão atual: 1.11** (26/12/2026) — tutorial curto e leve para celular antigo/fraco, permissões por versão e dica de bateria por marca. Antes, barra de baixo corrigida, com os
+**Versão atual: 1.12** (26/12/2026) — aviso de novo agendamento no canal de alarme em volume máximo, mesmo no silencioso ou com volume baixo, vibrando em looping até aceitar ou recusar, com o volume anterior restaurado ao parar. Antes, a 1.11 trouxe tutorial curto e leve para celular antigo/fraco, permissões por versão e dica de bateria por marca; antes, barra de baixo corrigida, com os
 6 itens do mesmo tamanho. Antes, a 1.8 deixou a página inicial mais
 enxuta, sem botões de criar conta repetidos.
 Antes, a 1.7 deixou a página inicial enxuta, só apresentação e botões;
@@ -148,9 +148,10 @@ a tela bloqueada é exclusivo do aplicativo.
 
 ## Versão atual
 
-**1.10** (versionCode 11) — barra de baixo corrigida: os 6 itens (Hoje,
-Agenda, Serviços, Clientes, Config e Mais) com o mesmo tamanho, ícone em
-cima e texto embaixo, espaçamento igual e fácil de tocar.
+**1.12** (versionCode 13) — aviso de novo agendamento no canal de alarme
+em volume máximo, mesmo no silencioso ou com volume baixo, vibrando em
+looping até aceitar ou recusar; som e vibração param juntos e o volume
+anterior do alarme é restaurado.
 
 ## Créditos
 

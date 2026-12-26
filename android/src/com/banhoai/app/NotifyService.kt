@@ -10,6 +10,7 @@ import android.content.Intent
 import android.content.pm.ServiceInfo
 import android.graphics.drawable.Icon
 import android.media.AudioAttributes
+import android.media.AudioManager
 import android.media.MediaPlayer
 import android.media.RingtoneManager
 import android.net.Uri
@@ -45,6 +46,7 @@ class NotifyService : Service() {
     private var player: MediaPlayer? = null
     private var vibrator: Vibrator? = null
     private var wakeLock: PowerManager.WakeLock? = null
+    private var previousAlarmVolume: Int? = null
     private var lastLogMs = 0L
     private var lastPlanCheckMs = 0L
 
@@ -439,13 +441,29 @@ class NotifyService : Service() {
             wakeLock?.let { if (!it.isHeld) it.acquire(30 * 60 * 1000L) }
         } catch (ignored: Exception) {}
         try {
+            val audio = getSystemService(Context.AUDIO_SERVICE) as? AudioManager
+            if (audio != null && previousAlarmVolume == null) {
+                previousAlarmVolume = audio.getStreamVolume(AudioManager.STREAM_ALARM)
+                audio.setStreamVolume(
+                    AudioManager.STREAM_ALARM,
+                    audio.getStreamMaxVolume(AudioManager.STREAM_ALARM),
+                    0
+                )
+            }
+        } catch (ignored: Exception) {}
+        try {
             if (player == null) {
-                player = MediaPlayer.create(this, R.raw.mensagempush)?.also { mp ->
-                    mp.setAudioAttributes(
+                player = MediaPlayer().apply {
+                    setAudioAttributes(
                         AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM)
                             .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build()
                     )
-                    mp.isLooping = true
+                    setDataSource(
+                        this@NotifyService,
+                        Uri.parse("android.resource://$packageName/${R.raw.mensagempush}")
+                    )
+                    isLooping = true
+                    prepare()
                 }
             }
             player?.let { if (!it.isPlaying) it.start() }
@@ -467,6 +485,14 @@ class NotifyService : Service() {
         try { player?.let { it.stop(); it.release() } } catch (ignored: Exception) {}
         player = null
         try { vibrator?.cancel() } catch (ignored: Exception) {}
+        try {
+            val previous = previousAlarmVolume
+            if (previous != null) {
+                val audio = getSystemService(Context.AUDIO_SERVICE) as? AudioManager
+                audio?.setStreamVolume(AudioManager.STREAM_ALARM, previous, 0)
+            }
+        } catch (ignored: Exception) {}
+        previousAlarmVolume = null
         try { wakeLock?.let { if (it.isHeld) it.release() } } catch (ignored: Exception) {}
     }
 
