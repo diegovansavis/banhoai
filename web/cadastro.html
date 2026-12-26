@@ -16,8 +16,7 @@
     <div class="field"><span class="field-ico" aria-hidden="true">👤</span><input id="rgName" required autocomplete="name" placeholder="Seu nome completo" aria-label="Seu nome"></div>
     <label class="field-label" for="rgShop">Nome do pet shop</label>
     <div class="field"><span class="field-ico" aria-hidden="true">🏪</span><input id="rgShop" required autocomplete="organization" placeholder="Nome do pet shop" aria-label="Nome do pet shop"></div>
-    <label class="field-label" for="rgCpf">CPF (apenas números, para segurança)</label>
-    <div class="field"><span class="field-ico" aria-hidden="true">🪪</span><input id="rgCpf" required inputmode="numeric" autocomplete="off" maxlength="14" placeholder="000.000.000-00" aria-label="CPF"></div>
+
     <label class="field-label" for="rgPhone">Celular / WhatsApp</label>
     <div class="field"><span class="field-ico" aria-hidden="true">💬</span><input id="rgPhone" required inputmode="tel" autocomplete="tel" maxlength="15" placeholder="(00) 00000-0000" aria-label="Celular / WhatsApp"></div>
     <label class="field-label" for="rgCep">CEP</label>
@@ -59,7 +58,6 @@ const _q=new URLSearchParams(location.search);setPlan((_q.get('plan')||_q.get('p
 const regMsg=$('#regMsg');
 function showRegMsg(t,ok){regMsg.textContent=t;regMsg.className='reg-msg '+(ok?'ok':'err');regMsg.style.display='block';regMsg.scrollIntoView({behavior:'smooth',block:'center'})}
 const onlyDigits=v=>String(v||'').replace(/\D/g,'');
-rgCpf.addEventListener('input',()=>{let v=onlyDigits(rgCpf.value).slice(0,11);v=v.replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d{1,2})$/,'$1-$2');rgCpf.value=v});
 rgPhone.addEventListener('input',()=>{let v=onlyDigits(rgPhone.value).slice(0,11);rgPhone.value=v.length>7?'('+v.slice(0,2)+') '+v.slice(2,7)+'-'+v.slice(7):v.length>2?'('+v.slice(0,2)+') '+v.slice(2):v?'('+v:''});
 rgCep.addEventListener('input',async()=>{let v=onlyDigits(rgCep.value).slice(0,8);rgCep.value=v.length>5?v.slice(0,5)+'-'+v.slice(5):v;
 if(v.length!==8)return;try{const d=await(await fetch('https://viacep.com.br/ws/'+v+'/json/')).json();
@@ -69,15 +67,14 @@ rgState.addEventListener('input',()=>rgState.value=rgState.value.toUpperCase().r
 regCancel.onclick=e=>{e.preventDefault();location.href='/'};
 R.onsubmit=async e=>{e.preventDefault();const btn=regSubmit;
 const fail=t=>{showRegMsg(t,false);toast(t)};
-if(!rgName.value.trim()||!rgShop.value.trim()||!rgEmail.value.trim()||!rgPass.value||!rgCpf.value||!rgPhone.value||!rgCep.value||!rgAddress.value.trim()||!rgNumber.value.trim()||!rgCity.value.trim()||!rgState.value.trim())return fail('Preencha todos os campos obrigatórios.');
-if(onlyDigits(rgCpf.value).length!==11)return fail('Confira o CPF: são 11 números.');
+if(!rgName.value.trim()||!rgShop.value.trim()||!rgEmail.value.trim()||!rgPass.value||!rgPhone.value||!rgCep.value||!rgAddress.value.trim()||!rgNumber.value.trim()||!rgCity.value.trim()||!rgState.value.trim())return fail('Preencha todos os campos obrigatórios.');
 if(onlyDigits(rgPhone.value).length<10)return fail('Confira o celular / WhatsApp com DDD.');
 if(onlyDigits(rgCep.value).length!==8)return fail('Confira o CEP: são 8 números.');
 if(rgState.value.trim().length!==2)return fail('Confira o estado (UF), ex.: PR.');
 if(rgPass.value.length<6)return fail('A senha precisa ter pelo menos 6 caracteres.');
 if(rgPass.value!==rgPass2.value)return fail('As senhas não conferem. Digite a mesma senha nos dois campos.');
 btn.disabled=true;const oldText=btn.textContent;btn.textContent=selectedPlan==='pro'?'Gerando pagamento InfinitePay…':'Criando sua conta…';
-try{const r=await api('/api/auth/register-now',{method:'POST',body:JSON.stringify({plan:selectedPlan,shopName:rgShop.value.trim(),name:rgName.value.trim(),cpf:onlyDigits(rgCpf.value),phone:onlyDigits(rgPhone.value),cep:onlyDigits(rgCep.value),address:rgAddress.value.trim(),complement:rgComplement.value.trim(),addressNumber:rgNumber.value.trim(),city:rgCity.value.trim(),state:rgState.value.trim().toUpperCase(),email:rgEmail.value.trim(),password:rgPass.value})});
+try{const r=await api('/api/auth/register-now',{method:'POST',body:JSON.stringify({plan:selectedPlan,shopName:rgShop.value.trim(),name:rgName.value.trim(),phone:onlyDigits(rgPhone.value),cep:onlyDigits(rgCep.value),address:rgAddress.value.trim(),complement:rgComplement.value.trim(),addressNumber:rgNumber.value.trim(),city:rgCity.value.trim(),state:rgState.value.trim().toUpperCase(),email:rgEmail.value.trim(),password:rgPass.value})});
 if(r.checkoutUrl){showRegMsg('✅ Cadastro recebido! Redirecionando para o pagamento InfinitePay…',true);toast('Abrindo pagamento InfinitePay…');setTimeout(()=>location.href=r.checkoutUrl,900);return}
 if(!r.success)throw new Error(r.message||'Erro ao criar a conta.');
 const email=rgEmail.value.trim();

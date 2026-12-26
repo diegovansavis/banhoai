@@ -1,1 +1,1 @@
-{"versionCode": 13, "versionName": "1.12", "apkUrl": "https://banhoai.diegovansaviscabal.workers.dev/BanhoAi.apk", "notes": "BanhoAí 1.12: aviso de novo agendamento no canal de alarme em volume máximo, mesmo no silencioso ou com volume baixo, vibrando em looping até aceitar ou recusar."}
+{"versionCode": 14, "versionName": "1.13", "apkUrl": "https://banhoai.diegovansaviscabal.workers.dev/BanhoAi.apk", "notes": "1.13: removeu CPF do cadastro, login e recuperação de senha — agora só e-mail e WhatsApp. Contas antigas continuam válidas."}

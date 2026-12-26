@@ -12,14 +12,14 @@
     <button class="btn auth-btn">Entrar na Conta</button>
    </form><form id="resetForm" style="display:none">
     <div class="field"><span class="field-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></span><input id="rsEmail" type="email" required autocomplete="email" placeholder="Seu e-mail" aria-label="Seu e-mail"></div>
-    <div class="field"><span class="field-ico" aria-hidden="true">🪪</span><input id="rsDoc" required inputmode="numeric" autocomplete="off" placeholder="CPF ou WhatsApp cadastrado" aria-label="CPF ou WhatsApp cadastrado"></div>
+    <div class="field"><span class="field-ico" aria-hidden="true">📱</span><input id="rsDoc" required inputmode="numeric" autocomplete="off" placeholder="WhatsApp cadastrado" aria-label="WhatsApp cadastrado"></div>
     <div class="field"><span class="field-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span><input id="rsPass" type="password" required minlength="6" autocomplete="new-password" placeholder="Nova senha" aria-label="Nova senha"></div>
     <button class="btn auth-btn">Alterar senha</button>
    </form><div class="auth-footer"><a href="/admin.html">Acesso ADMIN</a><a href="#" id="forgotLink">Esqueci a senha</a></div>
 <p style="text-align:center;margin-top:16px">Ainda não tem conta? <a href="/register?plan=free">Teste 7 dias grátis</a> · <a href="/register?plan=pro">⭐ Criar conta Pro</a></p></div></div><div class="toast" id="toast"></div><script src="/common.js"></script><script src="/error-log.js"></script><script>
 const L=$('#loginForm'),RS=$('#resetForm');
 forgotLink.onclick=e=>{e.preventDefault();RS.style.display='';L.style.display='none';authSub.textContent='Recuperar a senha';if(liEmail.value)rsEmail.value=liEmail.value};
-RS.onsubmit=async e=>{e.preventDefault();try{const d=await api('/api/auth/reset-password',{method:'POST',body:JSON.stringify({email:rsEmail.value,cpf:rsDoc.value,password:rsPass.value})});toast(d.message||'Senha atualizada com sucesso!');liEmail.value=rsEmail.value;RS.style.display='none';L.style.display='';authSub.textContent='Acesso do Pet Shop'}catch(x){toast(x.message)}};
+RS.onsubmit=async e=>{e.preventDefault();try{const d=await api('/api/auth/reset-password',{method:'POST',body:JSON.stringify({email:rsEmail.value,phone:rsDoc.value,password:rsPass.value})});toast(d.message||'Senha atualizada com sucesso!');liEmail.value=rsEmail.value;RS.style.display='none';L.style.display='';authSub.textContent='Acesso do Pet Shop'}catch(x){toast(x.message)}};
 function saveSession(d){localStorage.setItem('banhoai_token',d.token);localStorage.setItem('banhoai_user',JSON.stringify(d.user));
 try{if(window.AndroidBridge&&AndroidBridge.setSession)AndroidBridge.setSession(d.token,String(d.user.id))}catch(_){}
 location.href='/dashboard'}

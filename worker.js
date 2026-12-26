@@ -532,18 +532,17 @@ export default {
       if (path === '/api/auth/register-now' && method === 'POST') {
         const plan = body.plan === 'pro' ? 'pro' : 'free';
         const name = String(body.name || '').trim(); const email = String(body.email || '').trim().toLowerCase();
-        const password = String(body.password || ''); const phone = String(body.phone || '').replace(/\D/g, '');
+        const password = String(body.password || '');         const phone = String(body.phone || '').replace(/\D/g, '');
         const barbershopName = String(body.shopName || body.barbershopName || '').trim();
-        const cpf = String(body.cpf || '').replace(/\D/g, ''); const cep = String(body.cep || '').replace(/\D/g, '');
+        const cep = String(body.cep || '').replace(/\D/g, '');
         const street = String(body.address || '').trim(); const addressNumber = String(body.addressNumber || '').trim();
         const complement = String(body.complement || '').trim(); const city = String(body.city || '').trim();
         const state = String(body.state || '').trim().toUpperCase();
         const address = [street, addressNumber, complement].filter(Boolean).join(', ');
-        if (!name || !email || !password || !phone || !barbershopName || !cpf || !cep || !street || !addressNumber || !city || !state)
+        if (!name || !email || !password || !phone || !barbershopName || !cep || !street || !addressNumber || !city || !state)
           { await logError(env, 'servidor', '/api/auth/register-now', 'Cadastro recusado: campo obrigatório faltando', 'plano ' + plan); return json({ error: 'Preencha todos os campos obrigatórios.' }, 400); }
         if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { await logError(env, 'servidor', '/api/auth/register-now', 'Cadastro recusado: Confira o e-mail de acesso.', 'plano ' + plan); return json({ error: 'Confira o e-mail de acesso.' }, 400); }
         if (password.length < 6) { await logError(env, 'servidor', '/api/auth/register-now', 'Cadastro recusado: A senha precisa ter pelo menos 6 caracteres.', 'plano ' + plan); return json({ error: 'A senha precisa ter pelo menos 6 caracteres.' }, 400); }
-        if (cpf.length !== 11) { await logError(env, 'servidor', '/api/auth/register-now', 'Cadastro recusado: Confira o CPF: são 11 números.', 'plano ' + plan); return json({ error: 'Confira o CPF: são 11 números.' }, 400); }
         if (phone.length < 10) { await logError(env, 'servidor', '/api/auth/register-now', 'Cadastro recusado: Confira o celular / WhatsApp com DDD.', 'plano ' + plan); return json({ error: 'Confira o celular / WhatsApp com DDD.' }, 400); }
         if (cep.length !== 8) { await logError(env, 'servidor', '/api/auth/register-now', 'Cadastro recusado: Confira o CEP: são 8 números.', 'plano ' + plan); return json({ error: 'Confira o CEP: são 8 números.' }, 400); }
         if (state.length !== 2) { await logError(env, 'servidor', '/api/auth/register-now', 'Cadastro recusado: Confira o estado (UF), ex.: PR.', 'plano ' + plan); return json({ error: 'Confira o estado (UF), ex.: PR.' }, 400); }
@@ -555,7 +554,7 @@ export default {
           { await logError(env, 'servidor', '/api/auth/register-now', 'Cadastro recusado: e-mail já cadastrado', 'plano ' + plan); return json({ message: 'Este e-mail já está cadastrado. Toque em Entrar pra acessar sua conta.' }, 400); }
         const base = {
           email, name, barbershop_name: barbershopName, password: await pbkdf2(password),
-          cpf, phone, cep, address, address_number: addressNumber, complement: complement || null, city, state,
+          phone, cep, address, address_number: addressNumber, complement: complement || null, city, state,
         };
         if (plan === 'free') {
           const created=await put(env, 'barbers', { ...base, plan: 'free', status: 'active', expires_at: new Date(Date.now() + 7 * 864e5).toISOString() }); await ensureShopDefaults(env,created); await logError(env, 'servidor/acao', '/api/auth/register-now', 'Conta grátis criada com sucesso', barbershopName + ' · ' + city + '/' + state);
@@ -751,9 +750,7 @@ export default {
       if (path === '/api/barber/profile' && method === 'PATCH') {
         const u = await getOne(env, 'barbers', body.userId);
         if (!u) return json({ error: 'userId obrigatório' }, 400);
-        if (body.cpf !== undefined && String(body.cpf).replace(/\D/g, '') && ![11, 14].includes(String(body.cpf).replace(/\D/g, '').length))
-          return json({ error: 'CPF/CNPJ inválido.' }, 400);
-        for (const k of ['phone', 'address', 'address_number', 'complement', 'city', 'cep', 'state', 'cpf']) if (body[k] !== undefined) u[k] = body[k];
+        for (const k of ['phone', 'address', 'address_number', 'complement', 'city', 'cep', 'state']) if (body[k] !== undefined) u[k] = body[k];
         await put(env, 'barbers', u); return json({ success: true, message: 'Perfil atualizado com sucesso!' });
       }
       if (seg[1] === 'barber' && seg[2] === 'dashboard-stats' && method === 'GET') {
@@ -839,7 +836,7 @@ export default {
         const isPro = plan === 'pro';
         const created = await put(env, 'barbers', {
           name, email, barbershop_name: body.barbershopName || name, password: await pbkdf2(password),
-          cpf: body.cpf || '000.000.000-00', phone: body.phone || '(00) 00000-0000', cep: body.cep || '00000-000',
+          phone: body.phone || '(00) 00000-0000', cep: body.cep || '00000-000',
           address: body.address || 'Criado via Admin', address_number: body.addressNumber || '1',
           complement: null, city: body.city || 'Admin City', state: body.state || 'AD',
           plan: isPro ? 'pro' : 'free', status: 'active',
@@ -873,11 +870,10 @@ export default {
       if (path === '/api/auth/reset-password' && method === 'POST') {
         const barbers = await all(env, 'barbers');
         const u = barbers.find(b => (b.email || '').toLowerCase() === (body.email || '').toLowerCase());
-        const doc = String(body.cpf || '').replace(/\D/g, '');
-        const cpfOk = doc && String(u?.cpf || '').replace(/\D/g, '') === doc;
+        const doc = String(body.phone || '').replace(/\D/g, '');
         const phoneOk = doc && String(u?.phone || '').replace(/\D/g, '') === doc;
-        if (!u || (!cpfOk && !phoneOk))
-          return json({ success: false, message: 'E-mail, CPF ou WhatsApp inválidos.' }, 400);
+        if (!u || !phoneOk)
+          return json({ success: false, message: 'E-mail ou WhatsApp inválidos.' }, 400);
         u.password = await pbkdf2(body.password); await put(env, 'barbers', u);
         return json({ success: true, message: 'Senha atualizada com sucesso!' });
       }

@@ -327,19 +327,18 @@ class MainActivity : Activity() {
                 val apkUrl = j.optString("apkUrl", "").ifEmpty { "$BASE/BanhoAi.apk" }
                 if (remote <= installedCode()) return@Thread
                 val notes = j.optString("notes", "")
-                runOnUiThread {
-                    if (isFinishing || updateDialogShowing) return@runOnUiThread
-                    updateDialogShowing = true
-                    AlertDialog.Builder(this)
-                        .setTitle("Atualização do BanhoAí")
-                        .setMessage("Tem versão nova do aplicativo. $notes Baixar e instalar agora? O Android vai pedir sua confirmação.")
-                        .setPositiveButton("Atualizar") { _, _ ->
-                            updateDialogShowing = false; download(apkUrl)
-                        }
-                        .setNegativeButton("Depois") { _, _ -> updateDialogShowing = false }
-                        .setOnCancelListener { updateDialogShowing = false }
-                        .show()
-                }
+                    runOnUiThread {
+                        if (isFinishing || updateDialogShowing) return@runOnUiThread
+                        updateDialogShowing = true
+                        AlertDialog.Builder(this)
+                            .setTitle("Atualização do BanhoAí")
+                            .setMessage("Tem versão nova do aplicativo. $notes Toque em Atualizar agora pra continuar usando o BanhoAí.")
+                            .setCancelable(false)
+                            .setPositiveButton("Atualizar agora") { _, _ ->
+                                updateDialogShowing = false; download(apkUrl)
+                            }
+                            .show()
+                    }
             } catch (e: Exception) {
                 logUpdateError(e)
             }
