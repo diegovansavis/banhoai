@@ -60,9 +60,9 @@ Maringá, PR, mas funciona para qualquer pet shop do Brasil.
   contas criadas com plano/vencimento e ações, criar conta manual,
   e-mails bloqueados (spam/blacklist) e logs, só para o administrador.
 
-**Versão atual: 1.10** (25/12/2026) — barra de baixo corrigida, com os
-6 itens do mesmo tamanho. Antes, a 1.8 deixou a página inicial mais
-enxuta, sem botões de criar conta repetidos.
+**Versão atual: 1.8** (25/12/2026) — página inicial mais enxuta, sem
+botões de criar conta repetidos: só os três do começo (Começar 7 dias
+grátis, Criar conta Pro e Baixar o APK Android), com o Entrar no topo.
 Antes, a 1.7 deixou a página inicial enxuta, só apresentação e botões;
 criar conta (teste grátis e Pro) e entrar em páginas separadas, e ao
 criar a conta volta para a inicial com a confirmação de sucesso. Antes,
@@ -148,9 +148,12 @@ a tela bloqueada é exclusivo do aplicativo.
 
 ## Versão atual
 
-**1.10** (versionCode 11) — barra de baixo corrigida: os 6 itens (Hoje,
-Agenda, Serviços, Clientes, Config e Mais) com o mesmo tamanho, ícone em
-cima e texto embaixo, espaçamento igual e fácil de tocar.
+**1.10** (versionCode 11) — tutorial mais curto e leve (frases curtas,
+sem animação pesada) para celulares antigos/fracos; permissões por versão
+(notificações 13, tela cheia 14).
+
+**1.9** (versionCode 10) — barra de baixo maior e organizada: botões com
+mínimo de 56px, fonte maior e espaçamento, mais fácil de tocar.
 
 ## Créditos
 
