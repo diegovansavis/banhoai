@@ -171,6 +171,18 @@ class MainActivity : Activity() {
         return true
     }
 
+    /** Dica curta por marca: o caminho da bateria muda no Samsung,
+     *  Motorola, Xiaomi/POCO/Redmi e no Android genérico. */
+    private fun dicaBateria(): String {
+        val marca = (Build.MANUFACTURER + " " + Build.BRAND).lowercase()
+        return when {
+            marca.contains("samsung") -> " No Samsung, marque \"Sem restrições\" e tire o BanhoAí de \"Aplicativos em suspensão\"."
+            marca.contains("motorola") || marca.contains("moto") -> " No Motorola, marque \"Sem restrições\" (em alguns, \"Não otimizar\")."
+            marca.contains("xiaomi") || marca.contains("redmi") || marca.contains("poco") -> " No Xiaomi/POCO/Redmi, marque \"Nenhuma restrição\" e ligue \"Início automático\" se o aviso atrasar."
+            else -> " Marque \"Sem restrições\" para o aviso não atrasar."
+        }
+    }
+
     private fun askPermissions() {
         if (Build.VERSION.SDK_INT >= 33 &&
             checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
@@ -234,7 +246,7 @@ class MainActivity : Activity() {
             permDialogShowing = true
             AlertDialog.Builder(this)
                 .setTitle("Não perder nenhum agendamento")
-                .setMessage("Para o BanhoAí avisar com som quando um cliente agendar, mesmo com o app fechado, permita o uso de bateria sem restrições na próxima tela.")
+                .setMessage("Para o BanhoAí avisar com som mesmo fechado, permita bateria sem restrições na próxima tela." + dicaBateria())
                 .setPositiveButton("Permitir") { _, _ ->
                     permDialogShowing = false
                     try {

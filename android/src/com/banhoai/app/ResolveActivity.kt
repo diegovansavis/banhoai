@@ -106,11 +106,7 @@ class ResolveActivity : Activity() {
         try {
             val s = Intent(this, NotifyService::class.java)
                 .setAction(NotifyService.ACTION_RESOLVED).putExtra("id", id)
-            if (Build.VERSION.SDK_INT >= 26) {
-                (this as Context).startForegroundService(s)
-            } else {
-                startService(s)
-            }
+            if (Build.VERSION.SDK_INT >= 26) (this as Context).startForegroundService(s) else startService(s)
         } catch (ignored: Exception) {}
     }
 }
