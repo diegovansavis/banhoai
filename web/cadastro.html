@@ -1,0 +1,88 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Criar conta — BanhoAí</title><link rel="manifest" href="/manifest.json"><link rel="icon" href="/favicon.png"><link rel="stylesheet" href="/style.css">
+<script>if(new URLSearchParams(location.search).get('app')==='1'||window.AndroidBridge)document.documentElement.classList.add('in-app');</script></head><body>
+<div class="wrap" style="max-width:560px;margin:0 auto;padding:24px 16px 48px">
+<div class="card lp-auth" id="authCard">
+<a class="auth-back" href="/">←&nbsp; Voltar ao Início</a>
+<div class="auth-head"><img class="auth-icon" src="/icon-192.png" alt="" width="96" height="96">
+<div class="auth-title">Banho<span>Aí</span></div><p class="auth-sub" id="authSub">Crie a conta do seu pet shop</p></div>
+<form id="regForm" novalidate>
+    <label>Escolha o plano</label>
+    <div class="chips" style="margin-bottom:14px">
+     <button type="button" class="chip on" id="planFree">🎁 Teste grátis · 7 dias</button>
+     <button type="button" class="chip" id="planPro">⭐ Pro · R$ 29,90/30 dias</button>
+    </div>
+    <label class="field-label" for="rgName">Seu nome</label>
+    <div class="field"><span class="field-ico" aria-hidden="true">👤</span><input id="rgName" required autocomplete="name" placeholder="Seu nome completo" aria-label="Seu nome"></div>
+    <label class="field-label" for="rgShop">Nome do pet shop</label>
+    <div class="field"><span class="field-ico" aria-hidden="true">🏪</span><input id="rgShop" required autocomplete="organization" placeholder="Nome do pet shop" aria-label="Nome do pet shop"></div>
+    <label class="field-label" for="rgCpf">CPF (apenas números, para segurança)</label>
+    <div class="field"><span class="field-ico" aria-hidden="true">🪪</span><input id="rgCpf" required inputmode="numeric" autocomplete="off" maxlength="14" placeholder="000.000.000-00" aria-label="CPF"></div>
+    <label class="field-label" for="rgPhone">Celular / WhatsApp</label>
+    <div class="field"><span class="field-ico" aria-hidden="true">💬</span><input id="rgPhone" required inputmode="tel" autocomplete="tel" maxlength="15" placeholder="(00) 00000-0000" aria-label="Celular / WhatsApp"></div>
+    <label class="field-label" for="rgCep">CEP</label>
+    <div class="field"><span class="field-ico" aria-hidden="true">📍</span><input id="rgCep" required inputmode="numeric" autocomplete="postal-code" maxlength="9" placeholder="00000-000" aria-label="CEP"></div>
+    <label class="field-label" for="rgAddress">Endereço completo</label>
+    <div class="field"><span class="field-ico" aria-hidden="true">🏠</span><input id="rgAddress" required autocomplete="street-address" placeholder="Rua, bairro..." aria-label="Endereço completo"></div>
+    <label class="field-label" for="rgComplement">Complemento (sala, andar, ponto de ref.)</label>
+    <div class="field"><span class="field-ico" aria-hidden="true">ℹ️</span><input id="rgComplement" autocomplete="off" placeholder="Ex.: Sala 4, 2º andar..." aria-label="Complemento"></div>
+    <div class="grid">
+<div>    <label class="field-label" for="rgNumber">Número</label>
+    <div class="field"><span class="field-ico" aria-hidden="true">🔢</span><input id="rgNumber" required inputmode="numeric" placeholder="Nº" aria-label="Número"></div>
+</div>
+<div>    <label class="field-label" for="rgCity">Cidade</label>
+    <div class="field"><span class="field-ico" aria-hidden="true">🏙️</span><input id="rgCity" required autocomplete="address-level2" placeholder="Sua cidade" aria-label="Cidade"></div>
+</div>
+    </div>
+    <label class="field-label" for="rgState">Estado (UF)</label>
+    <div class="field"><span class="field-ico" aria-hidden="true">🗺️</span><input id="rgState" required autocomplete="address-level1" maxlength="2" placeholder="Ex.: PR" aria-label="Estado (UF)"></div>
+    <label class="field-label" for="rgEmail">E-mail de acesso</label>
+    <div class="field"><span class="field-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></span><input id="rgEmail" type="email" required autocomplete="email" placeholder="seu@email.com" aria-label="E-mail de acesso"></div>
+    <label class="field-label" for="rgPass">Crie uma senha</label>
+    <div class="field"><span class="field-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span><input id="rgPass" type="password" required minlength="6" autocomplete="new-password" placeholder="Mínimo 6 caracteres" aria-label="Crie uma senha"></div>
+    <label class="field-label" for="rgPass2">Confirme a senha</label>
+    <div class="field"><span class="field-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span><input id="rgPass2" type="password" required minlength="6" autocomplete="new-password" placeholder="Repita a senha" aria-label="Confirme a senha"></div>
+    <div class="reg-msg" id="regMsg" role="status" aria-live="polite" style="display:none"></div>
+    <button class="btn teal auth-btn" id="regSubmit">Começar 7 dias grátis 🐾</button>
+    <p class="muted" id="regNote">Sem cartão. Depois, Pro por R$ 29,90 a cada 30 dias se quiser continuar.</p>
+    <p style="text-align:center"><a href="#" id="regCancel">Cancelar e voltar ao início</a></p>
+   </form><p style="text-align:center;margin-top:16px">Já tem conta? <a href="/login">Entrar</a></p></div></div><div class="toast" id="toast"></div><script src="/common.js"></script><script src="/error-log.js"></script><script>
+const R=$('#regForm');let selectedPlan='free';
+function setPlan(plan){selectedPlan=plan==='pro'?'pro':'free';
+planFree.classList.toggle('on',selectedPlan==='free');planPro.classList.toggle('on',selectedPlan==='pro');
+regSubmit.textContent=selectedPlan==='pro'?'⭐ Criar conta Pro e pagar R$ 29,90':'Começar 7 dias grátis 🐾';
+regSubmit.className='btn '+(selectedPlan==='pro'?'orange':'teal');
+regNote.textContent=selectedPlan==='pro'?'Pix ou cartão via InfinitePay. A conta Pro libera só após a confirmação do pagamento e vale 30 dias, sem recorrência automática.':'Sem cartão. Depois, Pro por R$ 29,90 a cada 30 dias se quiser continuar.';
+authSub.textContent=selectedPlan==='pro'?'Crie sua conta Pro':'Crie sua conta grátis · 7 dias'}
+planFree.onclick=()=>setPlan('free');planPro.onclick=()=>setPlan('pro');
+const _q=new URLSearchParams(location.search);setPlan((_q.get('plan')||_q.get('plano'))==='pro'?'pro':'free');
+const regMsg=$('#regMsg');
+function showRegMsg(t,ok){regMsg.textContent=t;regMsg.className='reg-msg '+(ok?'ok':'err');regMsg.style.display='block';regMsg.scrollIntoView({behavior:'smooth',block:'center'})}
+const onlyDigits=v=>String(v||'').replace(/\D/g,'');
+rgCpf.addEventListener('input',()=>{let v=onlyDigits(rgCpf.value).slice(0,11);v=v.replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d{1,2})$/,'$1-$2');rgCpf.value=v});
+rgPhone.addEventListener('input',()=>{let v=onlyDigits(rgPhone.value).slice(0,11);rgPhone.value=v.length>7?'('+v.slice(0,2)+') '+v.slice(2,7)+'-'+v.slice(7):v.length>2?'('+v.slice(0,2)+') '+v.slice(2):v?'('+v:''});
+rgCep.addEventListener('input',async()=>{let v=onlyDigits(rgCep.value).slice(0,8);rgCep.value=v.length>5?v.slice(0,5)+'-'+v.slice(5):v;
+if(v.length!==8)return;try{const d=await(await fetch('https://viacep.com.br/ws/'+v+'/json/')).json();
+if(d.erro){showRegMsg('⚠️ CEP não encontrado. Confira o CEP ou preencha o endereço na mão.',false);return}
+rgAddress.value=[d.logradouro,d.bairro].filter(Boolean).join(', ');rgCity.value=d.localidade||'';rgState.value=d.uf||'';regMsg.style.display='none';rgNumber.focus()}catch(_){}});
+rgState.addEventListener('input',()=>rgState.value=rgState.value.toUpperCase().replace(/[^A-Z]/g,'').slice(0,2));
+regCancel.onclick=e=>{e.preventDefault();location.href='/'};
+R.onsubmit=async e=>{e.preventDefault();const btn=regSubmit;
+const fail=t=>{showRegMsg(t,false);toast(t)};
+if(!rgName.value.trim()||!rgShop.value.trim()||!rgEmail.value.trim()||!rgPass.value||!rgCpf.value||!rgPhone.value||!rgCep.value||!rgAddress.value.trim()||!rgNumber.value.trim()||!rgCity.value.trim()||!rgState.value.trim())return fail('Preencha todos os campos obrigatórios.');
+if(onlyDigits(rgCpf.value).length!==11)return fail('Confira o CPF: são 11 números.');
+if(onlyDigits(rgPhone.value).length<10)return fail('Confira o celular / WhatsApp com DDD.');
+if(onlyDigits(rgCep.value).length!==8)return fail('Confira o CEP: são 8 números.');
+if(rgState.value.trim().length!==2)return fail('Confira o estado (UF), ex.: PR.');
+if(rgPass.value.length<6)return fail('A senha precisa ter pelo menos 6 caracteres.');
+if(rgPass.value!==rgPass2.value)return fail('As senhas não conferem. Digite a mesma senha nos dois campos.');
+btn.disabled=true;const oldText=btn.textContent;btn.textContent=selectedPlan==='pro'?'Gerando pagamento InfinitePay…':'Criando sua conta…';
+try{const r=await api('/api/auth/register-now',{method:'POST',body:JSON.stringify({plan:selectedPlan,shopName:rgShop.value.trim(),name:rgName.value.trim(),cpf:onlyDigits(rgCpf.value),phone:onlyDigits(rgPhone.value),cep:onlyDigits(rgCep.value),address:rgAddress.value.trim(),complement:rgComplement.value.trim(),addressNumber:rgNumber.value.trim(),city:rgCity.value.trim(),state:rgState.value.trim().toUpperCase(),email:rgEmail.value.trim(),password:rgPass.value})});
+if(r.checkoutUrl){showRegMsg('✅ Cadastro recebido! Redirecionando para o pagamento InfinitePay…',true);toast('Abrindo pagamento InfinitePay…');setTimeout(()=>location.href=r.checkoutUrl,900);return}
+if(!r.success)throw new Error(r.message||'Erro ao criar a conta.');
+const email=rgEmail.value.trim();
+showRegMsg('✅ Conta criada com sucesso! Voltando para a página inicial…',true);toast('✅ Conta criada com sucesso!');
+setTimeout(()=>location.href='/?criada=1&email='+encodeURIComponent(email),1600);
+}catch(x){fail(x.message||'Erro ao criar a conta. Tente de novo.');btn.disabled=false;btn.textContent=oldText}};
+</script></body></html>
+<!-- BanhoAi 1.7 -->

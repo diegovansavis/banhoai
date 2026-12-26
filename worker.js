@@ -494,11 +494,11 @@ export default {
       h.set('Content-Disposition', 'attachment; filename="BanhoAi.apk"');
       return new Response(r.body, { status: r.status, headers: h });
     }
-    if (path === '/register' || path === '/register.html') {
-      const plan = url.searchParams.get('plan') || url.searchParams.get('plano') || 'free';
-      return Response.redirect(url.origin + '/?plano=' + (plan === 'pro' ? 'pro' : 'free') + '#comecar', 302);
+    if (path === '/register' || path === '/login') {
+      const r = await env.ASSETS.fetch(new Request(url.origin + (path === '/register' ? '/cadastro' : '/entrar'), req));
+      const h = new Headers(r.headers); h.set('Content-Type', 'text/html; charset=utf-8'); h.delete('location');
+      return new Response(r.body, { status: 200, headers: h });
     }
-    if (path === '/login' || path === '/login.html') return Response.redirect(url.origin + '/#comecar', 302);
     if (!path.startsWith('/api/')) return env.ASSETS.fetch(req);
     let body = {};
     const raw = await req.text();
@@ -507,7 +507,7 @@ export default {
     const method = req.method;
     try {
       // ---------- health ----------
-      if (path === '/api/health') return json({ app: 'BanhoAí', status: 'ok', version: '1.6', paymentConfigured: true, paymentProvider: 'infinitepay' });
+      if (path === '/api/health') return json({ app: 'BanhoAí', status: 'ok', version: '1.7', paymentConfigured: true, paymentProvider: 'infinitepay' });
       // ---------- admin login ----------
       if (path === '/api/admin/login' && method === 'POST') {
         if (!env.ADMIN_EMAIL || !env.ADMIN_PASSWORD_HASH) return json({ error: 'Admin não configurado.' }, 503);

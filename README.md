@@ -60,8 +60,11 @@ Maringá, PR, mas funciona para qualquer pet shop do Brasil.
   contas criadas com plano/vencimento e ações, criar conta manual,
   e-mails bloqueados (spam/blacklist) e logs, só para o administrador.
 
-**Versão atual: 1.6** (25/12/2026) — dashboard ADMIN completo, igual ao
-do AgendaFio: estatísticas (contas criadas, Pro, grátis, vencendo,
+**Versão atual: 1.7** (25/12/2026) — página inicial enxuta, só
+apresentação e botões; criar conta (teste grátis e Pro) e entrar em
+páginas separadas, e ao criar a conta volta para a inicial com a
+confirmação de sucesso. Antes, a 1.6 trouxe o dashboard ADMIN completo,
+igual ao do AgendaFio: estatísticas (contas criadas, Pro, grátis, vencendo,
 vencidas e bloqueados), lista de pet shops cadastrados com plano,
 vencimento, busca e ações (editar dias, alterar plano, excluir), criar
 conta manualmente, e-mails bloqueados (spam/blacklist, com bloquear e

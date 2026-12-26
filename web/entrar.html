@@ -1,0 +1,30 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Entrar — BanhoAí</title><link rel="manifest" href="/manifest.json"><link rel="icon" href="/favicon.png"><link rel="stylesheet" href="/style.css">
+<script>if(new URLSearchParams(location.search).get('app')==='1'||window.AndroidBridge)document.documentElement.classList.add('in-app');</script></head><body>
+<div class="wrap" style="max-width:560px;margin:0 auto;padding:24px 16px 48px">
+<div class="card lp-auth" id="authCard">
+<a class="auth-back" href="/">←&nbsp; Voltar ao Início</a>
+<div class="auth-head"><img class="auth-icon" src="/icon-192.png" alt="" width="96" height="96">
+<div class="auth-title">Banho<span>Aí</span></div><p class="auth-sub" id="authSub">Acesso do Pet Shop</p></div>
+<form id="loginForm">
+    <div class="field"><span class="field-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></span><input id="liEmail" type="email" required autocomplete="email" placeholder="Seu e-mail" aria-label="Seu e-mail"></div>
+    <div class="field"><span class="field-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span><input id="liPass" type="password" required autocomplete="current-password" placeholder="Sua senha" aria-label="Sua senha"></div>
+    <button class="btn auth-btn">Entrar na Conta</button>
+   </form><form id="resetForm" style="display:none">
+    <div class="field"><span class="field-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></span><input id="rsEmail" type="email" required autocomplete="email" placeholder="Seu e-mail" aria-label="Seu e-mail"></div>
+    <div class="field"><span class="field-ico" aria-hidden="true">🪪</span><input id="rsDoc" required inputmode="numeric" autocomplete="off" placeholder="CPF ou WhatsApp cadastrado" aria-label="CPF ou WhatsApp cadastrado"></div>
+    <div class="field"><span class="field-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span><input id="rsPass" type="password" required minlength="6" autocomplete="new-password" placeholder="Nova senha" aria-label="Nova senha"></div>
+    <button class="btn auth-btn">Alterar senha</button>
+   </form><div class="auth-footer"><a href="/admin.html">Acesso ADMIN</a><a href="#" id="forgotLink">Esqueci a senha</a></div>
+<p style="text-align:center;margin-top:16px">Ainda não tem conta? <a href="/register?plan=free">Teste 7 dias grátis</a> · <a href="/register?plan=pro">⭐ Criar conta Pro</a></p></div></div><div class="toast" id="toast"></div><script src="/common.js"></script><script src="/error-log.js"></script><script>
+const L=$('#loginForm'),RS=$('#resetForm');
+forgotLink.onclick=e=>{e.preventDefault();RS.style.display='';L.style.display='none';authSub.textContent='Recuperar a senha';if(liEmail.value)rsEmail.value=liEmail.value};
+RS.onsubmit=async e=>{e.preventDefault();try{const d=await api('/api/auth/reset-password',{method:'POST',body:JSON.stringify({email:rsEmail.value,cpf:rsDoc.value,password:rsPass.value})});toast(d.message||'Senha atualizada com sucesso!');liEmail.value=rsEmail.value;RS.style.display='none';L.style.display='';authSub.textContent='Acesso do Pet Shop'}catch(x){toast(x.message)}};
+function saveSession(d){localStorage.setItem('banhoai_token',d.token);localStorage.setItem('banhoai_user',JSON.stringify(d.user));
+try{if(window.AndroidBridge&&AndroidBridge.setSession)AndroidBridge.setSession(d.token,String(d.user.id))}catch(_){}
+location.href='/dashboard'}
+L.onsubmit=async e=>{e.preventDefault();try{const d=await api('/api/login',{method:'POST',body:JSON.stringify({email:liEmail.value,password:liPass.value})});saveSession(d)}catch(x){toast(x.message)}};
+const _q=new URLSearchParams(location.search);if(_q.get('email'))liEmail.value=_q.get('email');
+if(_q.get('criada')){const m=document.createElement('div');m.className='reg-msg ok';m.style.display='block';m.textContent='✅ Conta criada com sucesso! Agora é só entrar.';L.prepend(m)}
+</script></body></html>
+<!-- BanhoAi 1.7 -->
