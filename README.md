@@ -148,8 +148,9 @@ a tela bloqueada é exclusivo do aplicativo.
 
 ## Versão atual
 
-**1.9** (versionCode 10) — barra de baixo maior e organizada: botões com
-mínimo de 56px, fonte maior e espaçamento, mais fácil de tocar.
+**1.10** (versionCode 11) — barra de baixo corrigida: os 6 itens (Hoje,
+Agenda, Serviços, Clientes, Config e Mais) com o mesmo tamanho, ícone em
+cima e texto embaixo, espaçamento igual e fácil de tocar.
 
 ## Créditos
 
