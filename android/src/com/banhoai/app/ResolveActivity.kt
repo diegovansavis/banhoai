@@ -1,6 +1,7 @@
 package com.banhoai.app
 
 import android.app.Activity
+import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
@@ -105,7 +106,11 @@ class ResolveActivity : Activity() {
         try {
             val s = Intent(this, NotifyService::class.java)
                 .setAction(NotifyService.ACTION_RESOLVED).putExtra("id", id)
-            if (Build.VERSION.SDK_INT >= 26) startForegroundService(s) else startService(s)
+            if (Build.VERSION.SDK_INT >= 26) {
+                (this as Context).startForegroundService(s)
+            } else {
+                startService(s)
+            }
         } catch (ignored: Exception) {}
     }
 }

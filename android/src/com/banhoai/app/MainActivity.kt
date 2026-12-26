@@ -158,13 +158,12 @@ class MainActivity : Activity() {
             .setTitle("Bem-vindo ao BanhoAí 🐾")
             .setMessage(
                 "1. Entre com a conta do seu pet shop.\n\n" +
-                "2. Compartilhe seu link de agendamento com os tutores.\n\n" +
-                "3. Quando alguém agendar banho ou tosa, o celular toca em " +
-                "looping — mesmo bloqueado — até você Aceitar ou Recusar.\n\n" +
-                "4. Ao aceitar ou recusar, o WhatsApp abre com a mensagem " +
-                "pronta para o tutor.\n\n" +
-                "Para o aviso nunca falhar, permita as notificações e a " +
-                "bateria sem restrições nas próximas telas."
+                "2. Compartilhe seu link com os tutores.\n\n" +
+                "3. Novo agendamento toca em looping, mesmo bloqueado, " +
+                "até você Aceitar ou Recusar. O WhatsApp abre pronto " +
+                "para o tutor.\n\n" +
+                "Nas próximas telas deixe notificações e bateria " +
+                "sem restrições — só aparecem o que o seu Android pede."
             )
             .setPositiveButton("Entendi") { _, _ -> permDialogShowing = false; askPermissions() }
             .setOnCancelListener { permDialogShowing = false; askPermissions() }
