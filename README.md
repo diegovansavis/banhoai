@@ -60,9 +60,9 @@ Maringá, PR, mas funciona para qualquer pet shop do Brasil.
   contas criadas com plano/vencimento e ações, criar conta manual,
   e-mails bloqueados (spam/blacklist) e logs, só para o administrador.
 
-**Versão atual: 1.8** (25/12/2026) — página inicial mais enxuta, sem
-botões de criar conta repetidos: só os três do começo (Começar 7 dias
-grátis, Criar conta Pro e Baixar o APK Android), com o Entrar no topo.
+**Versão atual: 1.10** (25/12/2026) — barra de baixo corrigida, com os
+6 itens do mesmo tamanho. Antes, a 1.8 deixou a página inicial mais
+enxuta, sem botões de criar conta repetidos.
 Antes, a 1.7 deixou a página inicial enxuta, só apresentação e botões;
 criar conta (teste grátis e Pro) e entrar em páginas separadas, e ao
 criar a conta volta para a inicial com a confirmação de sucesso. Antes,
