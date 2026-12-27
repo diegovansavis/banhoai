@@ -60,7 +60,7 @@ Maringá, PR, mas funciona para qualquer pet shop do Brasil.
   contas criadas com plano/vencimento e ações, criar conta manual,
   e-mails bloqueados (spam/blacklist) e logs, só para o administrador.
 
-**Versão atual: 1.13** (26/12/2026) — cadastro, login e recuperação de senha sem CPF (só e-mail e WhatsApp) e atualização sem botão Depois, só libera depois de atualizar. Antes, a 1.12 trouxe aviso de novo agendamento no canal de alarme em volume máximo, mesmo no silencioso ou com volume baixo, vibrando em looping até aceitar ou recusar, com o volume anterior restaurado ao parar. Antes, a 1.11 trouxe tutorial curto e leve para celular antigo/fraco, permissões por versão e dica de bateria por marca; antes, barra de baixo corrigida, com os
+**Versão atual: 1.14** (26/12/2026) — cadastro, login e recuperação de senha sem CPF (só e-mail e WhatsApp) e atualização sem botão Depois, só libera depois de atualizar. Antes, a 1.12 trouxe aviso de novo agendamento no canal de alarme em volume máximo, mesmo no silencioso ou com volume baixo, vibrando em looping até aceitar ou recusar, com o volume anterior restaurado ao parar. Antes, a 1.11 trouxe tutorial curto e leve para celular antigo/fraco, permissões por versão e dica de bateria por marca; antes, barra de baixo corrigida, com os
 6 itens do mesmo tamanho. Antes, a 1.8 deixou a página inicial mais
 enxuta, sem botões de criar conta repetidos.
 Antes, a 1.7 deixou a página inicial enxuta, só apresentação e botões;
@@ -158,3 +158,5 @@ anterior do alarme é restaurado.
 O BanhoAí foi criado pelo **Diego Vansavis** junto com a **IA Muse**
 (Meta AI), a partir de uma necessidade real: tirar a agenda do banho e tosa
 do caderno e do WhatsApp perdido. 🐾
+
+Log só de erros: clique, formulário enviado e sucesso não entram no log do admin; só falha de verdade fica registrada.

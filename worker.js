@@ -1,6 +1,5 @@
 // BanhoAí — backend no Cloudflare Worker + D1 (grátis).
-// Espelha os endpoints do api.ts original (Express + Supabase), sem depender
-// do Supabase pausado. Segredos só via bindings: AUTH_SECRET, ADMIN_EMAIL,
+// Backend próprio no Cloudflare D1. Segredos só via bindings: AUTH_SECRET, ADMIN_EMAIL,
 // ADMIN_PASSWORD_HASH. Pagamento Pro: InfinitePay Checkout Integrado
 // (handle público, sem chave; cada pagamento = 30 dias, renovação manual).
 const enc = new TextEncoder();
@@ -176,7 +175,6 @@ async function processInfinitePayPayment(env, payload) {
   if (paidAmount < Number(order.amount_cents || PRO_PRICE_CENTS)) { await logError(env, 'servidor', 'infinitepay webhook', 'Valor pago menor que o Pro', ''); return { ok: false, reason: 'valor menor' }; }
   order.status = 'paid'; order.transaction_nsu = transactionNsu; order.paid_at = new Date().toISOString();
   await put(env, 'payment_orders', order);
-  await logError(env, 'servidor/acao', 'infinitepay', 'Pagamento Pro confirmado e liberado', order.kind || '');
   if (order.kind === 'upgrade' && order.user_id) {
     const user = await getOne(env, 'barbers', order.user_id);
     if (user) await activatePro(env, user);
@@ -515,7 +513,6 @@ export default {
           await logError(env, 'servidor', '/api/admin/login', 'Login admin recusado (credenciais inválidas)', '');
           return json({ error: user ? 'Senha errada. Confira e tente de novo.' : 'E-mail não cadastrado. Confira o e-mail ou crie sua conta.' }, 401);
         }
-        await logError(env, 'servidor/acao', '/api/admin/login', 'Login admin realizado', '');
         return json({ success: true, token: await makeToken(env, { role: 'admin' }) });
       }
       const isAdminRoute = path.startsWith('/api/admin/') && path !== '/api/admin/login';
@@ -525,7 +522,9 @@ export default {
       }
       // ---------- logs de erro do tutor (site/painel/agendamento/APK) ----------
       if (path === '/api/logs/client' && method === 'POST') {
-        await logError(env, body.source || 'tutor', body.where || '', body.message || ('Erro do tutor sem mensagem em ' + (body.where || 'tela desconhecida')), body.context || '');
+        // Log é só de erros: registro de clique/ação de versão antiga é ignorado.
+        if (!/\/(clique|acao)$/.test(String(body.source || '')))
+          await logError(env, body.source || 'tutor', body.where || '', body.message || ('Erro do tutor sem mensagem em ' + (body.where || 'tela desconhecida')), body.context || '');
         return json({ success: true });
       }
       // ---------- cadastro ----------
@@ -557,7 +556,7 @@ export default {
           phone, cep, address, address_number: addressNumber, complement: complement || null, city, state,
         };
         if (plan === 'free') {
-          const created=await put(env, 'barbers', { ...base, plan: 'free', status: 'active', expires_at: new Date(Date.now() + 7 * 864e5).toISOString() }); await ensureShopDefaults(env,created); await logError(env, 'servidor/acao', '/api/auth/register-now', 'Conta grátis criada com sucesso', barbershopName + ' · ' + city + '/' + state);
+          const created=await put(env, 'barbers', { ...base, plan: 'free', status: 'active', expires_at: new Date(Date.now() + 7 * 864e5).toISOString() }); await ensureShopDefaults(env,created);
           return json({ success: true, message: 'Conta criada com sucesso!', email });
         }
         for (const old of await all(env, 'pending_registrations'))
@@ -566,7 +565,6 @@ export default {
         const order = await put(env, 'payment_orders', { kind: 'register', pending_id: pending.id, email, amount_cents: PRO_PRICE_CENTS, status: 'pending', provider: 'infinitepay' });
         const checkoutUrl = await createProCheckout(env, url.origin, order);
         if (!checkoutUrl) { await logError(env, 'servidor', '/api/auth/register-now', 'Cadastro Pro sem checkout InfinitePay', barbershopName); return json({ message: 'Não foi possível gerar o pagamento agora. Tente de novo ou comece pelo teste grátis de 7 dias.' }, 502); }
-        await logError(env, 'servidor/acao', '/api/auth/register-now', 'Cadastro Pro aguardando pagamento (checkout gerado)', barbershopName + ' · ' + city + '/' + state);
         return json({ success: true, checkoutUrl, orderId: order.id, message: 'Cadastro recebido! Redirecionando para o pagamento InfinitePay…' });
       }
       // ---------- login ----------
@@ -574,7 +572,7 @@ export default {
         const barbers = await all(env, 'barbers');
         const user = barbers.find(b => (b.email || '').toLowerCase() === (body.email || '').toLowerCase());
         if (!user || !(await checkPassword(body.password || '', user.password))) { await logError(env, 'servidor', '/api/login', user ? 'Login recusado: senha errada' : 'Login recusado: e-mail não cadastrado', ''); return json({ error: user ? 'Senha errada. Confira e tente de novo.' : 'E-mail não cadastrado. Confira o e-mail ou crie sua conta.' }, 401); }
-        if (user.status !== 'active') { await logError(env, 'servidor', '/api/login', 'Login recusado: conta não ativada (pagamento pendente)', user.barbershop_name || ''); return json({ error: 'Conta não ativada. Realize o pagamento.' }, 403); } await ensureShopDefaults(env,user); await logError(env, 'servidor/acao', '/api/login', 'Login realizado', user.barbershop_name || '');
+        if (user.status !== 'active') { await logError(env, 'servidor', '/api/login', 'Login recusado: conta não ativada (pagamento pendente)', user.barbershop_name || ''); return json({ error: 'Conta não ativada. Realize o pagamento.' }, 403); } await ensureShopDefaults(env,user);
         return json({ message: 'Login realizado com sucesso!', user: ownBarber(user), token: await makeToken(env, { role: 'barber', id: user.id }) });
       }
       // ---------- upgrade / renovação Pro (InfinitePay) ----------

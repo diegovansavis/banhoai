@@ -1,1 +1,1 @@
-{"versionCode": 14, "versionName": "1.13", "apkUrl": "https://banhoai.diegovansaviscabal.workers.dev/BanhoAi.apk", "notes": "1.13: removeu CPF do cadastro, login e recuperação de senha — agora só e-mail e WhatsApp. Contas antigas continuam válidas."}
+{"versionCode": 15, "versionName": "1.14", "apkUrl": "https://banhoai.diegovansaviscabal.workers.dev/BanhoAi.apk", "notes": "1.14: log só de erros — clique, formulário enviado e sucesso não entram mais no log do admin. Só falha de verdade fica registrada."}
